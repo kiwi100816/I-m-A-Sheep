@@ -84,7 +84,22 @@ body {
   gap: calc(var(--u) * 6); text-align: center; padding: calc(var(--u) * 8);
   background: rgba(255, 255, 255, 0.92);
 }
-#scrStart, #scrMode, #scrShop, #scrAch { background: transparent; }   /* these four sit on the plain white drifting-text layer below */
+#scrStart, #scrMode, #scrShop, #scrAch, #scrHelp { background: transparent; }   /* these screens sit on the plain white drifting-text layer below */
+.eqstack { position: absolute; left: calc(var(--u) * 4); bottom: calc(var(--u) * 4); z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.eqhud { display: flex; align-items: center; gap: 0.4em; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; padding: 0.1em 0.55em 0.1em 0.35em; font-size: max(13px, calc(var(--u) * 6)); font-weight: bold; }
+.eqhud canvas { width: 1.7em; height: 1.7em; image-rendering: pixelated; flex: none; }
+.eqhud.wait { opacity: 0.55; }
+.srow canvas.eqi { width: 40px; height: 40px; image-rendering: pixelated; flex: none; }
+.srow canvas.eqi { background: #fff; border-radius: 8px; padding: 2px; box-sizing: border-box; }
+.cfgtabs { display: flex; gap: calc(var(--u) * 3); width: 100%; margin-top: calc(var(--u) * 9); }
+.cfgtab { flex: 1; font: inherit; font-weight: bold; font-size: max(15px, calc(var(--u) * 7)); padding: 0.3em 0; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); cursor: pointer; position: relative; }
+.cfgtab.on { background: var(--ink); color: var(--paper); }
+.helpcard { max-height: 100%; min-height: 0; width: 100%; max-width: calc(var(--u) * 150); gap: calc(var(--u) * 3); }
+.helpbody { width: 100%; overflow-y: auto; min-height: 0; flex: 1 1 auto; text-align: left; font-size: max(13px, calc(var(--u) * 5.6)); line-height: 1.6; padding-right: 4px; }
+.helpbody h4 { margin: 0.9em 0 0.15em; font-size: 1.1em; border-bottom: 2px solid var(--ink); }
+.helpbody h4:first-child { margin-top: 0; }
+.helpbody p { margin: 0 0 0.2em; }
+.srow.eqrow small { display: block; font-size: 0.78em; opacity: 0.8; font-weight: normal; }
 #menuBg { position: absolute; inset: 0; overflow: hidden; background: var(--paper); pointer-events: none; }
 #menuBg span { position: absolute; left: 0; white-space: nowrap; font-family: var(--f-px); font-size: calc(var(--u) * 14); letter-spacing: 0.06em; animation: drift linear infinite; }
 @keyframes drift { from { transform: translateX(-110%); } to { transform: translateX(calc(var(--u) * 190)); } }
@@ -105,6 +120,10 @@ body {
   border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
   padding: 0.55em 1.3em; cursor: pointer; touch-action: manipulation;
 }
+/* invisible larger tap area: the look stays the same, only the hit box grows */
+.btn:not(.achbtn), .key { position: relative; }
+.btn::after, .ibtn::after { content: ''; position: absolute; inset: -15px; }   /* 12px beyond the border (the box starts inside the 3px border); the pressed button shifts 3px */
+.key::after { content: ''; position: absolute; inset: -12px; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .btn.ghost { box-shadow: 2px 2px 0 var(--ink); font-size: max(13px, calc(var(--u) * 6)); padding: 0.4em 1em; }
@@ -284,12 +303,12 @@ window.FIREBASE_CONFIG = {
         <button class="btn ghost achbtn" id="btnAch" type="button">成就</button>
         <canvas id="logo" width="30" height="24"></canvas>
         <div class="title">I’m A<br>Sheep</div>
-        <div class="hint">左右移動，空中可再跳一次<br>平台下面穿不過去<br>有三條命，刺和屎各扣一條，摔下去直接死<br>冰會滑，彈簧彈飛時無敵，裂紋平台別久站<br>星星 +10 分，火箭飛天無敵<small>鍵盤：← → 移動，空白鍵跳，P 暫停，M 靜音</small></div>
         <div class="btnrow">
           <button class="btn" id="btnStart" type="button">單人遊戲</button>
           <button class="btn" id="btnMulti" type="button">多人連線</button>
         </div>
-        <div class="btnrow"><button class="btn" id="btnShop" type="button">選擇造型</button></div>
+        <div class="btnrow"><button class="btn" id="btnShop" type="button">更改配置</button></div>
+        <div class="btnrow"><button class="btn" id="btnHelp" type="button">遊戲說明</button></div>
       </div>
 
       <div class="screen" id="scrAch" hidden>
@@ -302,10 +321,45 @@ window.FIREBASE_CONFIG = {
 
       <div class="screen" id="scrShop" hidden>
         <div class="card shopcard">
-          <div class="big">選擇造型</div>
+          <div class="cfgtabs"><button class="cfgtab on" id="tabSkin" type="button">造型</button><button class="cfgtab" id="tabEquip" type="button">裝備</button></div>
           <div class="shopcoin" id="shopCoins">金幣：0</div>
+          <div class="detail" id="equipNote" hidden>一次只能裝備一件（單人遊戲有效）</div>
           <div class="alist" id="shopList"></div>
+          <div class="alist" id="equipList" hidden></div>
           <button class="btn ghost" id="btnShopBack" type="button">返回</button>
+        </div>
+      </div>
+
+      <div class="screen" id="scrHelp" hidden>
+        <div class="card helpcard">
+          <div class="big">遊戲說明</div>
+          <div class="helpbody" id="helpBody">
+            <h4>基本操作</h4>
+            <p>左右移動角色，跳到上面的平台一路往上爬。空中可以再跳一次（二段跳）。平台從下面穿不過去，只能從上面踩。</p>
+            <p>鍵盤：← → 或 A D 移動，空白鍵跳，P 暫停，M 靜音。</p>
+            <h4>生命與危險</h4>
+            <p>每局有三條命。碰到刺、被屎砸到各扣一條，扣完或是直接摔下去就失敗。受傷後會有短暫無敵時間。</p>
+            <p>冰面會打滑；彈簧平台會把你彈得很高，彈飛時無敵；有裂紋的平台站久了會碎掉；會左右移動的平台要抓好時機。</p>
+            <h4>道具</h4>
+            <p>星星 +10 分。火箭帶你直線往上飛，飛行中完全無敵。魔王關會出現武器和炸彈，用來攻擊魔王。</p>
+            <h4>無盡模式</h4>
+            <p>一路往上爬，分數看爬的高度加上吃到的星星，越高難度越高，還會有屎潮來襲。每 100 分可以換 1 個金幣，結算時發放。</p>
+            <h4>冒險模式</h4>
+            <p>共三章，每章十關，第十關是魔王。碰到終點的旗子就過關，過關後解鎖下一關。第三章會有單跳上不去、必須二段跳的空隙。</p>
+            <p>每一關第一次過關獲得 50 金幣，魔王關第一次過關獲得 500 金幣，重複通關不再給。</p>
+            <h4>每日挑戰</h4>
+            <p>每天固定五關，內容依日期產生，所有人同一天玩到的關卡都一樣，週日第五關是魔王。每天通關第五關可獲得 100 金幣（一天一次）。</p>
+            <h4>多人連線</h4>
+            <p>一個人建立房間後會得到房號，朋友輸入房號就能加入，大家同時在同一張地圖上往上爬。畫面上方顯示存活人數，掉下去的人會變成觀戰。多人連線不能使用裝備。</p>
+            <h4>造型</h4>
+            <p>在「更改配置」的「造型」分頁用金幣購買新造型，買了之後點選就能使用，造型只影響外觀。部分造型需要完成特定條件才會出現。</p>
+            <h4>裝備</h4>
+            <p>在「更改配置」的「裝備」分頁選擇，一次只能裝備一件，也可以不裝備，只在單人遊戲有效。遊玩時左下角會顯示目前裝備。</p>
+            <p>強力磁鐵：附近的道具自動靠近。彈簧蹄鐵：跳得更高。生命斗篷：初始生命 +1。火箭燃料：火箭飛得更久。賢者之石：武器對魔王傷害 1.5 倍。皮革長靴：踩冰面不打滑。風行羽翼：空中多跳一次，冷卻 5 秒。幸運四葉草：道具出現更頻繁。貪婪錢袋：無盡模式結算雙倍金幣。回復藥水：遊戲中會出現回血的愛心，冒險模式越後面的關卡越少見。</p>
+            <h4>成就</h4>
+            <p>達成條件就會解鎖，每個成就第一次解鎖獲得 100 金幣。遊玩中解鎖的成就會等到結算畫面才一起顯示。</p>
+          </div>
+          <button class="btn ghost" id="btnHelpBack" type="button">返回</button>
         </div>
       </div>
 
@@ -346,6 +400,7 @@ window.FIREBASE_CONFIG = {
           <div class="big" id="clTitle">過關！</div>
           <div class="detail" id="clLevel"></div>
           <div class="row"><span>用時</span><b id="clScore">0</b><span>秒</span></div>
+          <div class="row" id="clCoin" hidden></div>
           <div class="btnrow">
             <button class="btn" id="btnNext" type="button">下一關</button>
             <button class="btn ghost" id="btnClMenu" type="button">返回選單</button>
@@ -412,6 +467,7 @@ window.FIREBASE_CONFIG = {
       <div class="screen" id="scrOver" hidden>
         <div class="card">
           <div class="big" id="oTitle">摔下去了</div>
+          <div class="row" id="oCoin" hidden></div>
           <div class="row"><span id="oLbl">分數</span><b id="oScore">0</b><span id="oUnit">分</span></div>
           <div class="row"><span>最高</span><b id="oBest">0</b><span>分</span></div>
           <div class="detail" id="oDetail"></div>
@@ -427,6 +483,15 @@ window.FIREBASE_CONFIG = {
         </div>
       </div>
 
+      <div class="screen" id="scrAchPop" hidden>
+        <div class="card">
+          <div class="big">解鎖成就</div>
+          <div class="detail" id="apName"></div>
+          <div class="row" id="apCoin"></div>
+          <div class="btnrow"><button class="btn" id="btnApOk" type="button">確認</button></div>
+        </div>
+      </div>
+      <div class="eqstack"><div class="eqhud" id="rkHud" hidden><canvas id="rkIc" width="12" height="12"></canvas><span id="rkTx"></span></div><div class="eqhud" id="eqHud" hidden><canvas id="eqIc" width="12" height="12"></canvas><span id="eqTx"></span></div></div>
       <div class="spec" id="spec" hidden>
         <span id="specTxt">你出局了，觀戰中</span>
         <button class="btn ghost" id="btnLeave3" type="button">離開</button>
@@ -591,10 +656,30 @@ window.FIREBASE_CONFIG = {
     '...###...', '..#####..', '.#######.', '.##.#.##.', '.#..#..#.'
   ]);
   var wpnImg = bitmap(['...#...', '..###..', '..###..', '..###..', '..###..', '#######', '...#...', '...#...', '..###..']);
+  var heartImg = bitmap(['.###.###.', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....']);
+  var EQ_ICON = {
+    '': ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+    magnet: ['ooo.....ooo', 'o.o.....o.o', '###.....###', '###.....###', '###.....###', '####...####', '.#########.', '..#######..'],
+    spring: ['..#######..', '.##.....##.', '##.......##', '#.#.....#.#', '##.......##', '#.#.....#.#', '###.....###'],
+    cape: ['...#####...', '..#######..', '.####.####.', '.#########.', '###########', '###########', '#.#.#.#.#.#'],
+    rocket: ['..####..', '..#..#..', '.######.', '.#.##.#.', '.#.##.#.', '.#.##.#.', '.#....#.', '.######.'],
+    stone: ['..#####..', '.#.#.#.#.', '#########', '.#.#.#.#.', '..#.#.#..', '...###...', '....#....'],
+    boots: ['..####.....', '..####.....', '..####.....', '..####.....', '..#######..', '..#########', '###########', '###########'],
+    wings: ['..#.....#..', '.##.....##.', '###.....###', '####...####', '.###.#.###.', '..##...##..', '...#...#...'],
+    clover: ['.##...##.', '####.####', '.###.###.', '...###...', '.###.###.', '####.####', '.##...##.', '.....#...', '....#....'],
+    purse: ['..#.#.#..', '...###...', '..#####..', '.#######.', '####.####', '###...###', '####.####', '.#######.'],
+    potion: ['...###...', '...#.#...', '..#####..', '.#.....#.', '.#######.', '.#######.', '.#######.', '..#####..']
+  };
+  var EQ_COL = {"": "#8a8a8a", "magnet": "#e53935", "spring": "#78909c", "cape": "#d81b1b", "rocket": "#fb8c00", "stone": "#00bcd4", "boots": "#8d5524", "wings": "#7e57c2", "clover": "#2e9d3f", "purse": "#f2a900", "potion": "#ec407a"}, EQ_COL2 = { magnet: '#9e9e9e' };
+  function paintIcon(cv, rows, id) {   // centred on a 12x12 canvas
+    var q = cv.getContext('2d'), ox = Math.floor((12 - rows[0].length) / 2), oy = Math.floor((12 - rows.length) / 2);
+    q.clearRect(0, 0, 12, 12);
+    for (var y = 0; y < rows.length; y++) for (var x = 0; x < rows[y].length; x++) { var ch = rows[y].charAt(x); if (ch === '#' || ch === 'o') { q.fillStyle = ch === 'o' ? (EQ_COL2[id] || INK) : (EQ_COL[id] || INK); q.fillRect(ox + x, oy + y, 1, 1); } }
+  }
   var bombImg = bitmap(['......#.#..', '.....#.#...', '....###....', '..#######..', '.#########.', '##..#######', '###########', '###########', '###########', '.#########.', '..#######..', '....###....']);
   var BOSS_W = 68, BOSS_H = 56;
   // the three bosses: chapter 1 little bird, chapter 2 big face, chapter 3 skull (pixel-converted drawings)
-  var BOSS_ROWS = [[".......................#.###........................", ".......................######.......................", "..................###############...................", "................####################................", "..........#########oooooooooooooo########...........", "........#########oooooooooooooooooo########.........", ".......####ooo###ooooooooooooooooo###ooo####........", ".......##oooooo##ooooooooooooooooo##oooooo##........", "......#####oooo##ooooooooooooooooo##oooo##o##.......", "......######ooo##ooooo######ooooo###ooo#######......", ".....##o###oooo##ooo###########ooo##ooo###oo##......", ".....##oooooooo##o######ooo######o##oooo#ooo##......", ".....##ooooooo###o##oo##oo##ooo#####oooooooo##......", ".....##ooooooo##o##ooo##oo##oooo#####ooooooo##......", ".....###oooo###oo##ooooooooooooo##o##ooooooo##......", "...###########ooo###ooooooooooo###oo###ooo#######...", "..###########ooooo####oooooo#####oooo##############.", ".###oooooooooooooo###############oooooo#####ooooo##.", "##oooooooooooooooo##oo#######oo##ooooooooooooooooo##", "##oooooooooooooooo###ooooooooo###ooooooooooooooooo##", "##ooooooooooooooooo#############oooooooooooooooooo##", "####oooo##ooooooooooo##########ooooooooooo##ooooo###", "..##oooo##oooooooooooooooooooooooooooooooo##oooo###.", "..##oooo##ooooooooooooooooooooooooooooooo###oooo##..", "..##ooooo##oooooooooooooooooooooooooooooo##ooooo##..", "..####ooo##oooooooooooooooooooooooooooooo##ooo####..", "...###oooo##oooooooooooooooooooooooooooo##oooo###...", ".....########oooooooooooooooooooooooooo####oo###....", ".....#########oooooooooooooooooooooooo#########.....", "............####oooooooooooooooooooo####...###......", "............##########ooooooooo#######..............", "..........#############################.............", "..........##.####.....##########.#######............", ".............####................####..............."], ["...........###.....................................", "..........####......###########........##..........", "..........####....###############.....####.........", ".........######.####oooooooooo#####...####.........", ".........#########ooooooooooooooo##########........", ".........########ooooooooooooooooo#########........", ".........#######ooooooooooooooooooo########........", ".........##########ooooooooooooooo#########........", "........############oooooooooo#############........", ".......####ooooooo###oooooooo#############.........", ".......##oooooooooo###oooooo###oooooooo###.........", "......###ooooooooooo##ooooo###oooooooooo###........", "......##o###oooooooo##oo##o##ooooooo###oo##........", "......#######ooooooo##o###o##ooooooo####o##........", "......######ooooooo######oo###oooooo####o##........", "......####oooooooo###o##oooo###ooooo###o####.......", ".....######ooooo########ooooo####oooooo#######.....", "....###o###############oooooo############oo####....", "...###oooo######o######ooooo##oo########ooooo###...", "..###oooooooooooo##o##ooo#oo###ooooooooooooooo###..", "..##oooooooooooo###o##oo#######oooooooooooooooo##..", ".##oooooooooooooo#####o#######oooo###oooooooooo###.", "###ooooooooo###ooo#######ooooooooo####oooooooooo##.", "##ooooooooo###ooooooo###oooooooooooo###ooooooooo###", "##oooooooo###ooooo##############ooooo###ooooooooo##", "##oooooooo##ooo###################oooo##ooooooooo##", "##oooooooo##o#####ooooo#ooooooo#####oo##ooooooooo##", "##oooooooo##########################oo##ooooooooo##", "##oooooooo##o######################ooo##ooooooooo##", "##oooooooo##oo#####ooooooooooo####oooo##ooooooooo##", "##oooooooo##oooo################oooooo##ooooooooo##", "##oooooooo##oooooo############oooooooo##oooooooo###", "###ooooooo##ooooooooooo###oooooooooooo##oooooooo##.", ".##ooooooo###oooooooooooooooooooooooo###oooooooo##.", ".###ooooooo###ooooooooooooooooooooooo##oooooooo###.", "..##oooooooo###ooo##ooooooooo#ooooo####ooooooo###..", "..###oooooooo##ooo###ooooooo###oooo##ooooooooo##...", "...###ooooooooooooo###########oooooooooooooo####...", "....###oooooo##ooooo#########oooooooooooooo####....", ".....####oooo###ooooooo###oooooooo##ooooo####......", "......############oooooooooooooo####o#######.......", "........############ooooooooo#############.........", ".................#####################.............", "...................###########....................."], ["........................##................##........................", ".......................####..............####.......................", ".......................###................###.......................", "............#.........####................####........##............", "...####....###........#####..##########..#####........###....####...", "...#######.####.......########################.......####.#######...", "..###o##########......########oooooooo########......##########o###..", "..###o############....#######ooooooooooo#####.....############o###..", ".####oo##o####o##############oooooooooooo############o####o##oo####.", "####oo###o####ooo##############ooooooooooo#########ooo####o###oo####", "##ooo###oo######ooooooo##o#####oooooooooooo##ooooooo######oo###ooo##", "###ooo#oo###o############o######ooooooooooo############o###oo#ooo###", "###oooooo###ooo##########ooooo#oooooooooooo##########ooo###oooooo###", "####oooooo##ooooooo######oooooooooooooooooo######ooooooo##oooooo####", "#####ooooo##oooooo#######oo##oooooooooo#ooo#######oooooo##ooooo#####", "..####oooo###############oo#####ooo######oo###############oooo####..", "....###oooo##############oo######oo#####oo###############oooo###....", ".....##oooooooooo#########oo####ooo####ooo#########oooooooooo##.....", ".....###ooooooooo##########oooooooooooooo##########ooooooooo###.....", "......##ooooooooo############oooooooooo############ooooooooo##......", "......###oooooooo############ooo#oo#ooo############oooooooo###......", ".......######################oo##oo##oo######################.......", "........#####################oo##oo##o######################........", "..............###################oo##o################..............", ".............##########################################.............", ".............##########################################.............", ".............##########################################.............", ".............##########################################.............", "............############################################............", "............############################################............", "............############################################............", "............############################################............", "............############################################............", "............############################################............", "...........##############################################...........", "...........##############################################...........", "...........##############################################...........", "...........##############################################...........", "............#..######################################..#............", "...............############..##########..###########................", "................#####.####...##########...####.#####................", "................####...###....########....###...####................", "................###.....#.....###..###.....#.....###................", "................##.............##..##.............##................"], ["....................##..................................", "...................####.......####......................", "..................######....######......................", "..................######...#######......................", "...........##.....#######.########......................", "...........####...################......................", "...........#####.#################......................", "...........#################################............", "...........################################.............", "............###############################.............", ".......###..###############oo##############.............", ".......###############ooooooooooo###################....", ".......#############oooooooooooooooo#################...", ".......###########oooooooooooooooooooo##############....", ".......#########oooooooooooooooooooooooo###########.....", "........#######oooooooooooooooooooooooooo##########.....", "........######ooooooooooooooooo#########oo########......", ".........####ooo##########ooo############oo########.....", ".........####oo###########ooo###########oooo#########...", "........####ooo###ooooooooooooooo###ooooooooo#########..", "....########ooooooo######ooooo#########oooooo##########.", ".##########ooooo######o####oo#######o###oooooo##########", "###########oooo###o###o####o#############ooooo##########", "###########oooo#########o##o##ooo#####oooooooo#########.", "##########ooooooo####oooo##o##ooooooooooooooooo######...", ".#########ooooooooooooooo#ooo##oooooooooooooooo#####....", "..########oooooooooooooo##ooo###oo#oooooooooooo####.....", "...#######ooooooooooooo##oooooo##o###oooooooooo####.....", "....######ooooooooo##oo#########oooo##ooooooooo#####....", ".....#####ooooooo###oooo#####o#oooooo###ooooooo#####....", "......####oooooo##ooooooooooooooooooooo##oooooo######...", ".......####oooo##ooooo###############ooo#oooooo######...", ".......####oooo#ooo########o##########oo##oooo#######...", ".......####oooo#oooooooooooooooooooooooo##oooo########..", "......######ooo##ooooooooooooooooooooooo##oooo########..", "......######oooo###ooooooooooooooooooo###oooo#########..", ".....########ooooo###ooooooooooooooo####ooooo#########..", "....##########ooooo###oooooooooooooo##oooooo########....", "....##########ooooooooooo#####ooooooooooooo#####........", ".....##########ooooooooooooo#ooooooooooooo#######.......", "......###########oooooooooooooooooooooooo########.......", "............#######oooooooooooooooooooo##########.......", "............##########oooooooooooooo##############......", "............######################################......", "............######################################......", "...........###############################....####......", "...........###############################..............", "...........########..####################...............", ".....................####################...............", ".....................##########....######...............", ".....................########.........##................", ".....................######.............................", "......................###..............................."]];
+  var BOSS_ROWS = [[".......................#.###........................",".......................######.......................","..................###############...................","................####################................","..........#########oooooooooooooo########...........","........#########oooooooooooooooooo########.........",".......####ooo###ooooooooooooooooo###ooo####........",".......##oooooo##ooooooooooooooooo##oooooo##........","......#####oooo##ooooooooooooooooo##oooo##o##.......","......######ooo##ooooo######ooooo###ooo#######......",".....##o###oooo##ooo###########ooo##ooo###oo##......",".....##oooooooo##o######ooo######o##oooo#ooo##......",".....##ooooooo###o##oo##oo##ooo#####oooooooo##......",".....##ooooooo##o##ooo##oo##oooo#####ooooooo##......",".....###oooo###oo##ooooooooooooo##o##ooooooo##......","...###########ooo###ooooooooooo###oo###ooo#######...","..###########ooooo####oooooo#####oooo##############.",".###oooooooooooooo###############oooooo#####ooooo##.","##oooooooooooooooo##oo#######oo##ooooooooooooooooo##","##oooooooooooooooo###ooooooooo###ooooooooooooooooo##","##ooooooooooooooooo#############oooooooooooooooooo##","####oooo##ooooooooooo##########ooooooooooo##ooooo###","..##oooo##oooooooooooooooooooooooooooooooo##oooo###.","..##oooo##ooooooooooooooooooooooooooooooo###oooo##..","..##ooooo##oooooooooooooooooooooooooooooo##ooooo##..","..####ooo##oooooooooooooooooooooooooooooo##ooo####..","...###oooo##oooooooooooooooooooooooooooo##oooo###...",".....########oooooooooooooooooooooooooo####oo###....",".....#########oooooooooooooooooooooooo#########.....","............####oooooooooooooooooooo####...###......","............##########ooooooooo#######..............","..........#############################.............","..........##.####.....##########.#######............",".............####................####..............."],["...........###.....................................","..........####......###########........##..........","..........####....###############.....####.........",".........######.####oooooooooo#####...####.........",".........#########ooooooooooooooo##########........",".........########ooooooooooooooooo#########........",".........#######ooooooooooooooooooo########........",".........##########ooooooooooooooo#########........","........############oooooooooo#############........",".......####ooooooo###oooooooo#############.........",".......##oooooooooo###oooooo###oooooooo###.........","......###ooooooooooo##ooooo###oooooooooo###........","......##o###oooooooo##oo##o##ooooooo###oo##........","......#######ooooooo##o###o##ooooooo####o##........","......######ooooooo######oo###oooooo####o##........","......####oooooooo###o##oooo###ooooo###o####.......",".....######ooooo########ooooo####oooooo#######.....","....###o###############oooooo############oo####....","...###oooo######o######ooooo##oo########ooooo###...","..###oooooooooooo##o##ooo#oo###ooooooooooooooo###..","..##oooooooooooo###o##oo#######oooooooooooooooo##..",".##oooooooooooooo#####o#######oooo###oooooooooo###.","###ooooooooo###ooo#######ooooooooo####oooooooooo##.","##ooooooooo###ooooooo###oooooooooooo###ooooooooo###","##oooooooo###ooooo##############ooooo###ooooooooo##","##oooooooo##ooo###################oooo##ooooooooo##","##oooooooo##o#####ooooo#ooooooo#####oo##ooooooooo##","##oooooooo##########################oo##ooooooooo##","##oooooooo##o######################ooo##ooooooooo##","##oooooooo##oo#####ooooooooooo####oooo##ooooooooo##","##oooooooo##oooo################oooooo##ooooooooo##","##oooooooo##oooooo############oooooooo##oooooooo###","###ooooooo##ooooooooooo###oooooooooooo##oooooooo##.",".##ooooooo###oooooooooooooooooooooooo###oooooooo##.",".###ooooooo###ooooooooooooooooooooooo##oooooooo###.","..##oooooooo###ooo##ooooooooo#ooooo####ooooooo###..","..###oooooooo##ooo###ooooooo###oooo##ooooooooo##...","...###ooooooooooooo###########oooooooooooooo####...","....###oooooo##ooooo#########oooooooooooooo####....",".....####oooo###ooooooo###oooooooo##ooooo####......","......############oooooooooooooo####o#######.......","........############ooooooooo#############.........",".................#####################.............","...................###########....................."],["........................##................##........................",".......................####..............####.......................",".......................###................###.......................","............#.........####................####........##............","...........###........#####..##########..#####........###...........","...........####.......########################.......####...........","...........#####......########oooooooo########......#####...........","...........#######....#######ooooooooooo#####.....#######...........","...........###o##############oooooooooooo############o###...........","...........###ooo##############ooooooooooo#########ooo###...........","..............#oooooooo##o#####oooooooooooo##oooooooo#..............","..............###########o######ooooooooooo###########..............","...............##########ooooo#oooooooooooo##########...............","...................######oooooooooooooooooo######...................","...................######oo##oooooooooo#ooo######...................","..................#######oo#####ooo######oo#######..................","..................#######oo######oo#####oo########..................",".................#########oo####ooo####ooo#########.................","................###########oooooooooooooo###########................","................#############oooooooooo#############................","...............##############ooo#oo#ooo##############...............","..............###############oo##oo##oo###############..............","..............###############oo##oo##o################..............","..............###################oo##o################..............",".............##########################################.............",".............##########################################.............",".............##########################################.............",".............##########################################.............","............############################################............","............############################################............","............############################################............","............############################################............","............############################################............","............############################################............","...........##############################################...........","...........##############################################...........","...........##############################################...........","...........##############################################...........","............#..######################################..#............","...............############..##########..###########................","................#####.####...##########...####.#####................","................####...###....########....###...####................","................###.....#.....###..###.....#.....###................","................##.............##..##.............##................"],["....................##..................................","...................####.......####......................","..................######....######......................","..................######...#######......................","...........##.....#######.########......................","...........####...################......................","...........#####.#################......................","...........#################################............","...........################################.............","............###############################.............",".......###..###############oo##############.............",".......###############ooooooooooo###################....",".......#############oooooooooooooooo#################...",".......###########oooooooooooooooooooo##############....",".......#########oooooooooooooooooooooooo###########.....","........#######oooooooooooooooooooooooooo##########.....","........######ooooooooooooooooo#########oo########......",".........####ooo##########ooo############oo########.....",".........####oo###########ooo###########oooo#########...","........####ooo###ooooooooooooooo###ooooooooo#########..","....########ooooooo######ooooo#########oooooo##########.",".##########ooooo######o####oo#######o###oooooo##########","###########oooo###o###o####o#############ooooo##########","###########oooo#########o##o##ooo#####oooooooo#########.","##########ooooooo####oooo##o##ooooooooooooooooo######...",".#########ooooooooooooooo#ooo##oooooooooooooooo#####....","..########oooooooooooooo##ooo###oo#oooooooooooo####.....","...#######ooooooooooooo##oooooo##o###oooooooooo####.....","....######ooooooooo##oo#########oooo##ooooooooo#####....",".....#####ooooooo###oooo#####o#oooooo###ooooooo#####....","......####oooooo##ooooooooooooooooooooo##oooooo######...",".......####oooo##ooooo###############ooo#oooooo######...",".......####oooo#ooo########o##########oo##oooo#######...",".......####oooo#oooooooooooooooooooooooo##oooo########..","......######ooo##ooooooooooooooooooooooo##oooo########..","......######oooo###ooooooooooooooooooo###oooo#########..",".....########ooooo###ooooooooooooooo####ooooo#########..","....##########ooooo###oooooooooooooo##oooooo########....","....##########ooooooooooo#####ooooooooooooo#####........",".....##########ooooooooooooo#ooooooooooooo#######.......","......###########oooooooooooooooooooooooo########.......","............#######oooooooooooooooooooo##########.......","............##########oooooooooooooo##############......","............######################################......","............######################################......","...........###############################....####......","...........###############################..............","...........########..####################...............",".....................####################...............",".....................##########....######...............",".....................########.........##................",".....................######.............................","......................###..............................."]];
   function makeBoss(c) {
     var cv2 = document.createElement('canvas');
     cv2.width = BOSS_W; cv2.height = BOSS_H;
@@ -940,7 +1025,7 @@ window.FIREBASE_CONFIG = {
       bus.music.gain.setTargetAtTime(0, t, 0.04);
     }
   }
-  var MENU_STATES = { shop: 1, ach: 1, ready: 1, mode: 1, adv: 1, lv: 1, dev: 1, nick: 1, menu: 1, lobby: 1 };
+  var MENU_STATES = { help: 1, shop: 1, ach: 1, ready: 1, mode: 1, adv: 1, lv: 1, dev: 1, nick: 1, menu: 1, lobby: 1 };
   setInterval(function () {
     if (!AC || document.hidden) return;
     if (MENU_STATES[state]) { if (!musicOn || track !== 'menu') musicStart('menu'); }
@@ -969,17 +1054,17 @@ window.FIREBASE_CONFIG = {
   var net = { r: null, code: '', host: false, me: null, joining: false, busy: false, lastRd: 0, rd: 0, ro: [], unsub: null, joinTimer: 0, lastHostSeen: 0, jt: 0 };
   var boardRows = [];
   var boss = null, bullets = [], pshots = [], advBoss = [false, false, false];
-  var adv = null, advLv = 1, clearT = 0, finP = null, advTotal = 1, clearTime = 0, advClr = [];
+  var adv = null, advLv = 1, clearT = 0, finP = null, advTotal = 1, clearTime = 0, advClr = [], advAll = false;
   var tags = {}, tagUse = {}, specLab = null, nick = '', myName = '', advCh = 0, goBusy = false;
   try { nick = localStorage.getItem(NICK_KEY) || ''; } catch (e) {}
   (function () {
     var a = [];
-    try { a = JSON.parse(localStorage.getItem(ADV_KEY) || '[]') || []; } catch (e) {}
+    try { a = JSON.parse(localStorage.getItem(ADV_KEY) || '[]') || []; advAll = false; } catch (e) {}
     for (var i = 0; i < 27; i++) advClr[i] = !!a[i];
     try { var bb = JSON.parse(localStorage.getItem(ADV_BOSS_KEY) || '[]') || []; for (i = 0; i < 3; i++) advBoss[i] = !!bb[i]; } catch (e) {}
   })();
   function saveAdv() {
-    try { localStorage.setItem(ADV_KEY, JSON.stringify(advClr.map(function (v) { return v ? 1 : 0; }))); localStorage.setItem(ADV_BOSS_KEY, JSON.stringify(advBoss.map(function (v) { return v ? 1 : 0; }))); } catch (e) {}
+    try { localStorage.setItem(ADV_KEY, JSON.stringify(advClr.map(function (v) { return v ? 1 : 0; }))); localStorage.setItem(ADV_ALL_KEY, advAll ? '1' : '0'); localStorage.setItem(ADV_BOSS_KEY, JSON.stringify(advBoss.map(function (v) { return v ? 1 : 0; }))); } catch (e) {}
   }
   var toastTimer = 0;
 
@@ -1002,7 +1087,7 @@ window.FIREBASE_CONFIG = {
     var a = null;
     try { a = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null'); } catch (e) {}
     daily = { d: today, salt: 0, clr: [false, false, false, false, false] };
-    if (a && a.d === today) { for (var i = 0; i < 5; i++) daily.clr[i] = !!(a.clr && a.clr[i]); }
+    if (a && a.d === today) { daily.salt = 0; for (var i = 0; i < 5; i++) daily.clr[i] = !!(a.clr && a.clr[i]); }
     else saveDaily();
   }
   var SUN_NAME = '終·決戰週日魔王';
@@ -1109,7 +1194,7 @@ window.FIREBASE_CONFIG = {
     lastSpiked = !!p.spikes;
     lastBrk = p.brk;
 
-    var ir = lvl();
+    var cl = eq('clover') ? 1.4 : 1, ir = lvl() / cl;
     if (adv && adv.boss) {
       // boss levels: attack pickups instead of stars (damage depends on the chapter, see BOSS_DMG)
       if (!p.spikes) {
@@ -1118,11 +1203,16 @@ window.FIREBASE_CONFIG = {
       }
     } else if (adv) { /* the adventure has no stars or rockets */ } else if (p.spikes) {
       if (ir < 0.8) p.item = { kind: 'star', ox: p.spikes.ox + p.spikes.n * SU / 2, t: lrnd(0, 6), taken: false };
-    } else if (p.y <= rocketMinY && lvl() < ROCKET_P) {
+    } else if (p.y <= rocketMinY && lvl() < ROCKET_P * cl) {
       p.item = { kind: 'rocket', ox: PW / 2, t: lrnd(0, 6), taken: false };   // rare
       rocketMinY = p.y - ROCKET_GAP * ROCKET_LAYER;
     } else if (ir < 0.4) {
       p.item = { kind: 'star', ox: Math.round(lrnd(10, PW - 10)), t: lrnd(0, 6), taken: false };
+    }
+    if (!p.item && !p.spikes && eq('potion')) {   // the potion: a heart now and then (adventure: rarer the harder the level; fixed layout per seed)
+      var hs = adv ? (adv.seed % 997) : 0, h1 = adv ? Math.sin(platN * 12.9898 + hs * 78.233) * 43758.5453 : Math.random(), h2 = adv ? Math.sin(platN * 39.346 + hs * 11.135) * 24634.6345 : Math.random();
+      h1 -= Math.floor(h1); h2 -= Math.floor(h2);
+      if (platN > 2 && h1 < (adv ? Math.max(0.02, 0.16 * (1 - adv.D)) : 0.1)) p.item = { kind: 'heart', ox: Math.round(10 + h2 * (PW - 20)), t: 0, taken: false };
     }
     plats.push(p);
   }
@@ -1172,12 +1262,12 @@ window.FIREBASE_CONFIG = {
     bossBar.hidden = !boss;
     if (boss) renderBoss();
     //  // the whole level exists from the start, so its height is known
-    updHud(); renderLives();
+    updHud(); renderLives(); applyEquip();
   }
 
   function renderLives() {
     var n = Math.max(0, g.lives), s = '';
-    for (var i = 0; i < 3; i++) s += i < n ? '♥' : '♡';
+    for (var i = 0; i < (g.maxLives || 3); i++) s += i < n ? '♥' : '♡';
     $('hudLives').textContent = s;
   }
   // spring flight, rocket flight and the grace time after getting hurt all make the sheep untouchable
@@ -1250,7 +1340,7 @@ window.FIREBASE_CONFIG = {
   }
 
   function startRocket() {
-    g.rocket = ROCKET_FRAMES; g.ghost = true; g.grounded = false; g.on = null; g.air = 1; g.coy = 0;
+    g.rocket = Math.round(ROCKET_FRAMES * (eq('rocket') ? 1.5 : 1)); g.ghost = true; g.grounded = false; g.on = null; g.air = 1; g.coy = 0;
     g.vst += 0.25; started = true;
     if (!mp) rocketMinY = -1e9; // no new rocket while this one is burning (alone; in a room the level is shared)
     setFly(true);
@@ -1284,7 +1374,9 @@ window.FIREBASE_CONFIG = {
   }
   function bossHit(shot) {
     var big = shot.kind === 'big';
-    boss.hp = Math.max(0, boss.hp - (big ? BOSS_DMG[adv.c].big : BOSS_DMG[adv.c].small));
+    var dmg = big ? BOSS_DMG[adv.c].big : BOSS_DMG[adv.c].small;
+    if (eq('stone')) dmg = Math.round(dmg * 1.5);
+    boss.hp = Math.max(0, boss.hp - dmg);
     boss.flash = big ? 18 : 12;
     burst(boss.x + rnd(-8, 8), cam + boss.y + 14, big ? 14 : 6);
     sfx.bossHit(big);
@@ -1351,13 +1443,14 @@ window.FIREBASE_CONFIG = {
     for (i = 0; i < 3; i++) parts.push({ x: fx + rnd(-6, 6), y: fy - 28 + rnd(-4, 4), vx: rnd(-2.2, 2.2), vy: rnd(-4.2, -1.6), l: 46 });
     parts.push({ x: rnd(0, W), y: cam + rnd(-8, 0), vx: rnd(-0.3, 0.3), vy: rnd(0.6, 1.4), l: 80 });
   }
+  var winCoins = 0;
   function winLevel() {
     if (!adv || clearT) return;
     clearT = 1; g.inv = 99999; poops.length = 0; clearTime = gameT;
     setFly(false); musicStop(); sfx.clear();
     cheerEl.hidden = false;
     achWin((boss && boss.killT != null ? boss.killT : moveT) / 60);
-    payWin();
+    winCoins = payWin();
     if (adv.daily) { daily.clr[adv.daily - 1] = true; saveDaily(); }
     else { if (adv.boss) advBoss[adv.c] = true; else advClr[adv.c * 9 + adv.l - 1] = true; saveAdv(); }
     cheerEl.textContent = adv.boss ? '擊敗魔王！' : '過關！';
@@ -1369,6 +1462,7 @@ window.FIREBASE_CONFIG = {
     cheerEl.hidden = true;
     bossBar.hidden = true;
     $('clTitle').textContent = adv.boss ? '擊敗魔王！' : '過關！';
+    showCoinLine($('clCoin'), winCoins);
     $('btnNext').textContent = adv.boss ? '下一章' : '下一關';
     $('btnNext').hidden = !!(adv.daily ? adv.daily >= 5 : adv.boss && adv.c >= 2);
     $('clLevel').textContent = adv.daily ? '每日挑戰 ' + dailyLabel(adv.daily) : lvName(adv.c, adv.l);
@@ -1395,6 +1489,8 @@ window.FIREBASE_CONFIG = {
 
   function update() {
     tick++;
+    if (wingCd > 0) wingCd--;
+    updWing();
     if (started) gameT++;
     achTick();
     if (g.inv > 0) g.inv--;
@@ -1421,7 +1517,7 @@ window.FIREBASE_CONFIG = {
     if (g.grounded && g.on && g.on.mv && !g.on.broken) g.x += g.on.dx; // ride along
 
     // steering: ice gives almost no grip
-    var onIce = g.grounded && g.on && g.on.ice;
+    var onIce = g.grounded && g.on && g.on.ice && !eq('boots');
     var dir = clearT ? 0 : ((kb.right || tc.right) ? 1 : 0) - ((kb.left || tc.left) ? 1 : 0);
     if (dir !== 0 || jumpBuf > 0) moveStarted = true;
     if (moveStarted && !clearT && !(boss && boss.dead)) moveT++;
@@ -1441,12 +1537,13 @@ window.FIREBASE_CONFIG = {
     if (g.grounded) { g.coy = 5; g.air = 1; } else if (g.coy > 0) g.coy--;
     if (jumpBuf > 0) {
       if (g.coy > 0) {
-        g.vy = JUMP_V; g.grounded = false; g.on = null; g.coy = 0; jumpBuf = 0; started = true;
+        g.vy = JUMP_V * (eq('spring') ? 1.12 : 1); g.grounded = false; g.on = null; g.coy = 0; jumpBuf = 0; started = true;
         g.vst += 0.12;
         dust(g.x, g.y, 4);
         sfx.jump();
-      } else if (g.air > 0 && !g.ghost) {
-        g.air--; g.vy = JUMP2_V; jumpBuf = 0; started = true;
+      } else if ((g.air > 0 || (wingCd <= 0 && eq('wings'))) && !g.ghost) {
+        if (g.air > 0) g.air--; else wingCd = 300;   // the wings: one more air jump, 5 s cooldown
+        g.vy = JUMP2_V * (eq('spring') ? 1.12 : 1); jumpBuf = 0; started = true;
         g.vst += 0.16;
         parts.push({ x: g.x - 6, y: g.y - 2, vx: -rnd(0.8, 1.6), vy: rnd(-0.2, 0.3), l: 12 });
         parts.push({ x: g.x + 6, y: g.y - 2, vx: rnd(0.8, 1.6), vy: rnd(-0.2, 0.3), l: 12 });
@@ -1521,21 +1618,34 @@ window.FIREBASE_CONFIG = {
       }
     }
 
+    // magnet: nearby items drift towards the sheep
+    if (eq('magnet')) {
+      for (i = 0; i < plats.length; i++) {
+        p = plats[i]; var mi = p.item;
+        if (!mi || mi.taken || Math.abs(p.y - g.y) > 110) continue;
+        var mx = p.x + mi.ox + (mi.dx || 0), my = p.y - ITEM_Y + (mi.dy || 0), mdx = g.x - mx, mdy = g.y - HH / 2 - my, md = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (md < 52 && md > 0.5) { var ms = Math.min(md, 2.6); mi.dx = (mi.dx || 0) + mdx / md * ms; mi.dy = (mi.dy || 0) + mdy / md * ms; }
+      }
+    }
     // stars and rockets: touching one picks it up (each player picks up their own)
     for (i = 0; i < plats.length; i++) {
       p = plats[i];
       var it = p.item;
       if (!it || it.taken) continue;
-      var ix = p.x + it.ox, iy = p.y - ITEM_Y;
+      if (it.kind === 'heart' && g.lives >= (g.maxLives || 3)) continue;   // full health: leave it for later
+      var ix = p.x + it.ox + (it.dx || 0), iy = p.y - ITEM_Y + (it.dy || 0);
       if (g.y > iy - 4 && g.y - HH < iy + 4) {
         for (o = -1; o <= 1; o++) {
           if (Math.abs(g.x + o * W - ix) < HW + 4) {
-            it.taken = true; runItems++; if (it.kind === 'big') usedBomb = true;
+            it.taken = true; if (it.kind !== 'heart') runItems++; if (it.kind === 'big') usedBomb = true;
             burst(ix, iy, 8);
             if (it.kind === 'rocket') {
               startRocket();
             } else if (it.kind === 'wpn' || it.kind === 'big') {
               fireWeapon(it.kind, ix, iy);
+            } else if (it.kind === 'heart') {
+              g.lives = Math.min(g.maxLives || 3, g.lives + 1); renderLives();
+              sfx.star();
             } else {
               bonus += ITEM_PTS;
               floats.push({ x: ix - 6, y: iy - 8, l: 44 });
@@ -1633,7 +1743,7 @@ window.FIREBASE_CONFIG = {
     if (mp) { mpOut(); return; }
     state = 'over'; overAt = performance.now();
     setWave(false); setFly(false);
-    if (!adv) payEndless(score);
+    showCoinLine($('oCoin'), adv ? 0 : payEndless(score));
     var isNew = !adv && score > best && score > 0;
     if (isNew) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
     oTitle.textContent = cause === 'bullet' ? '被子彈打到了' : cause === 'spike' ? '被刺到了' : cause === 'poop' ? '被大便砸到了' : '摔下去了';
@@ -1848,6 +1958,7 @@ window.FIREBASE_CONFIG = {
   function setAdvHud(on, isBoss) { hudBest.hidden = on; hudLevel.hidden = !on; hudScore.hidden = !!(on && isBoss); $('hu').textContent = on ? ' %' : ' 分'; }
   function lvUnlocked(c, l) {
     if (c === 3) { dailyEnsure(); return l === 1 || !!daily.clr[l - 2]; }   // daily challenge: level 1 is always open
+    if (advAll) return true;
     if (l === 1) return c === 0 || advBoss[c - 1];
     if (l === 10) return advClr[c * 9 + 8] || advBoss[c];
     return advClr[c * 9 + l - 2];
@@ -1916,7 +2027,7 @@ window.FIREBASE_CONFIG = {
     setAdvHud(true, adv.boss);
     hudLevel.textContent = c === 3 ? (adv.boss ? SUN_NAME : '每日 ' + l) : lvName(c, l);
     $('btnHome').textContent = '返回選關'; $('btnHome2').textContent = '返回選關';
-    scrLv.hidden = true; scrClear.hidden = true; scrOver.hidden = true; scrDev.hidden = true; scrPause.hidden = true; scrAdv.hidden = true; scrMode.hidden = true; $('scrAch').hidden = true; $('scrShop').hidden = true;
+    scrLv.hidden = true; scrClear.hidden = true; scrOver.hidden = true; scrDev.hidden = true; scrPause.hidden = true; scrAdv.hidden = true; scrMode.hidden = true; $('scrAch').hidden = true; $('scrShop').hidden = true; $('scrHelp').hidden = true;
     myCol = 0;
     reset();
     state = 'play';
@@ -1970,6 +2081,7 @@ window.FIREBASE_CONFIG = {
   }
   function backKey() {
     if (state === 'shop') closeShop();
+    else if (state === 'help') closeHelp();
     else if (state === 'ach') closeAch();
     else if (state === 'nick') closeNick();
     else if (state === 'menu') closeMulti();
@@ -2029,13 +2141,24 @@ window.FIREBASE_CONFIG = {
     try { sfx.star(); } catch (e) {}
     setTimeout(achNext, 2600);
   }
+  var apQueue = [], apPending = [], apOpen = false;   // apPending: unlocked during a run, shown at the result screen
+  function inRun() { return state === 'play' || state === 'dying' || state === 'countdown' || state === 'spectate' || state === 'paused'; }   // achievement popups: shown one by one, each closed with the confirm button (single player is paused meanwhile)
+  function apNext() {
+    if (apOpen || !apQueue.length) return;
+    var a = apQueue.shift(); apOpen = true;
+    $('apName').textContent = '（' + a[0] + '）';
+    showCoinLine($('apCoin'), a[1]); if (a[1] > 0) setRich($('apCoin'), '獲得 ¢ ×' + a[1]);
+    $('scrAchPop').hidden = false;
+    try { sfx.star(); } catch (e) {}
+  }
   function notify(text) { achQueue.push(text); if (!achShowing) achNext(); }
   function unlockAch(id) {
     if (ach.done[id]) return;
     ach.done[id] = 1; saveAch(); refreshAchBtn();
-    for (var i = 0; i < ACHV.length; i++) if (ACHV[i][0] === id) achQueue.push('完成成就：' + ACHV[i][1]);
-    if (!achShowing) achNext();
+    var paid = !shop.achPaid[id];
     payAch(id);
+    for (var i = 0; i < ACHV.length; i++) if (ACHV[i][0] === id) (inRun() ? apPending : apQueue).push([ACHV[i][1], paid ? 100 : 0]);
+    if (!inRun()) apNext();
   }
   // called every frame while playing: score based achievements
   function achTick() {
@@ -2178,8 +2301,72 @@ window.FIREBASE_CONFIG = {
     lg.clearRect(0, 0, GW, GH); lg.imageSmoothingEnabled = false;
     lg.drawImage(skinSpr[shop.cur].L, 0, 0);
   }
+  /* ---------- equipment: one passive item at a time (single player only) ---------- */
+  var EQUIPS = [["magnet", "強力磁鐵", "附近的道具會自動向角色靠近"], ["spring", "彈簧蹄鐵", "增加起跳高度"], ["cape", "生命斗篷", "增加一條初始生命值"], ["rocket", "火箭燃料", "延長火箭道具的飛行時間"], ["stone", "賢者之石", "武器對魔王造成 1.5 倍傷害"], ["boots", "皮革長靴", "踩在冰地形時完全不會打滑"], ["wings", "風行羽翼", "空中可多跳一次，冷卻 5 秒"], ["clover", "幸運四葉草", "提升道具的出現頻率"], ["purse", "貪婪錢袋", "無盡模式結算時獲得雙倍金幣"], ["potion", "回復藥水", "遊戲中會出現回血的愛心（冒險模式越後面的關卡越少見）"]];
+  var EQUIP_KEY = 'fat-goat-equip-v1', equip = '', wingCd = 0;
+  try { var eqSaved = localStorage.getItem(EQUIP_KEY) || ''; if (EQUIPS.some(function (e) { return e[0] === eqSaved; })) equip = eqSaved; } catch (e) {}
+  function eq(id) { return !mp && equip === id; }
+  function applyEquip() {   // starting values that depend on the equipment (called from reset and when the choice changes)
+    if (!g) return;
+    g.maxLives = 3 + (eq('cape') ? 1 : 0);
+    if (state !== 'play') { g.lives = g.maxLives; renderLives(); }
+    wingCd = 0; updWing();
+  }
+  var eqIcDrawn = null, eqTxt = null, rkTxt = null, rkIcDone = false;
+  function eqName(id) { for (var i = 0; i < EQUIPS.length; i++) if (EQUIPS[i][0] === id) return EQUIPS[i][1]; return ''; }
+  function updWing() {   // bottom-left badges: the equipment in use (with the wings cooldown) and, while it lasts, the rocket time left
+    var live = state === 'play' || state === 'dying' || state === 'clear' || state === 'paused' || state === 'countdown';
+    var eh = $('eqHud'), show = live && !mp && !!equip, t;
+    if (eh.hidden === show) eh.hidden = !show;
+    if (show) {
+      if (eqIcDrawn !== equip) { paintIcon($('eqIc'), EQ_ICON[equip], equip); eqIcDrawn = equip; }
+      t = eqName(equip) + (equip === 'wings' ? ' ' + (wingCd > 0 ? (wingCd / 60).toFixed(1) + ' 秒' : '就緒') : '');
+      if (t !== eqTxt) { eqTxt = t; $('eqTx').textContent = t; }
+      eh.classList.toggle('wait', equip === 'wings' && wingCd > 0);
+    }
+    var rh = $('rkHud'), rs = !!(g && g.rocket > 0) && (state === 'play' || state === 'paused');
+    if (rh.hidden === rs) rh.hidden = !rs;
+    if (rs) {
+      if (!rkIcDone) { rkIcDone = true; $('rkIc').getContext('2d').drawImage(rocketImg, 1, 1); }
+      t = '火箭 ' + (g.rocket / 60).toFixed(1) + ' 秒';
+      if (t !== rkTxt) { rkTxt = t; $('rkTx').textContent = t; }
+    }
+  }
+  function renderEquip() {
+    var box = $('equipList'); box.textContent = '';
+    [['', '無裝備', '不使用任何裝備']].concat(EQUIPS).forEach(function (e) {
+      var row = document.createElement('div'), nm = document.createElement('div'), st = document.createElement('div'), ic = document.createElement('canvas');
+      row.className = 'srow eqrow' + (equip === e[0] ? ' cur' : '');
+      ic.className = 'eqi'; ic.width = 12; ic.height = 12; paintIcon(ic, EQ_ICON[e[0]], e[0]);
+      nm.className = 'sn'; var b = document.createElement('b'); b.textContent = e[1]; var sm = document.createElement('small'); sm.textContent = e[2];
+      nm.appendChild(b); nm.appendChild(sm);
+      st.className = 'ss'; st.textContent = equip === e[0] ? '裝備中' : '裝備';
+      row.appendChild(ic); row.appendChild(nm); row.appendChild(st);
+      row.addEventListener('click', function () {
+        equip = e[0]; try { localStorage.setItem(EQUIP_KEY, equip); } catch (x) {}
+        applyEquip(); renderEquip();
+      });
+      box.appendChild(row);
+    });
+  }
+  var cfgTab = 'skin';
+  function setCfgTab(t) {   // the config screen: skins and equipment share one screen, the tabs sit at the top
+    cfgTab = t;
+    var sk = t === 'skin';
+    $('shopList').hidden = !sk; $('shopCoins').hidden = !sk; $('equipList').hidden = sk; $('equipNote').hidden = sk;
+    $('tabSkin').classList.toggle('on', sk); $('tabEquip').classList.toggle('on', !sk);
+    if (sk) renderShop(); else renderEquip();
+  }
+  function openHelp() {
+    if (state !== 'ready') return;
+    state = 'help'; scrStart.hidden = true; $('scrHelp').hidden = false; $('helpBody').scrollTop = 0;
+  }
+  function closeHelp() {
+    if (state !== 'help') return;
+    state = 'ready'; $('scrHelp').hidden = true; scrStart.hidden = false;
+  }
   refreshLogo();
-  function addCoins(n) { if (n <= 0) return; shop.coins += n; saveShop(); notify('獲得 ¢ ×' + n); }
+  function addCoins(n) { if (n <= 0) return; shop.coins += n; saveShop(); }   // silent: the amount is shown on the result screen / achievement popup
   // coins for the achievements earned before this feature existed (paid once, silently)
   (function () {
     var n = 0;
@@ -2190,15 +2377,18 @@ window.FIREBASE_CONFIG = {
   // first clear of an adventure level: 50 coins (500 for the boss), the daily level 5: 100 coins once a day
   function payWin() {
     if (adv.daily) {
-      if (adv.daily === 5 && shop.dailyPaid !== daily.d) { shop.dailyPaid = daily.d; addCoins(100); }
-      return;
+      if (adv.daily === 5 && shop.dailyPaid !== daily.d) { shop.dailyPaid = daily.d; addCoins(100); return 100; }
+      return 0;
     }
-    var key = adv.c * 10 + adv.l - 1;
-    if (shop.advPaid[key]) return;
-    shop.advPaid[key] = 1; addCoins(adv.boss ? 500 : 50);
+    var key = adv.c * 10 + adv.l - 1, n = adv.boss ? 500 : 50;
+    if (shop.advPaid[key]) return 0;
+    shop.advPaid[key] = 1; addCoins(n); return n;
   }
-  function payEndless(sc) { addCoins(Math.floor(sc / 100)); }   // 100 points = 1 coin
-  function skinVisible(id) { return id !== 'supersheep' || !!advBoss[2]; }
+  function payEndless(sc) { var n = Math.floor(sc / 100) * (eq('purse') ? 2 : 1); addCoins(n); return n; }   // 100 points = 1 coin, the purse doubles it
+  function showCoinLine(el, n) { el.hidden = !(n > 0); if (n > 0) setRich(el, '獲得 ¢ ×' + n); }
+  var TESTALL_KEY = 'fat-goat-test-all-v1';
+  function testAllOn() { try { return !!localStorage.getItem(TESTALL_KEY); } catch (e) { return false; } }
+  function skinVisible(id) { return id !== 'supersheep' || !!advBoss[2] ; }
   function achShop() {   // checked when the shop opens and after every purchase
     if (shop.owned.length > 1) unlockAch('zoo');
     if (SKIN_DEFS.every(function (d) { return shop.owned.indexOf(d[0]) >= 0; })) unlockAch('superzoo');
@@ -2230,7 +2420,7 @@ window.FIREBASE_CONFIG = {
   }
   function openShop() {
     if (state !== 'ready') return;
-    state = 'shop'; scrStart.hidden = true; $('scrShop').hidden = false; renderShop();
+    state = 'shop'; scrStart.hidden = true; $('scrShop').hidden = false; setCfgTab('skin');
   }
   function closeShop() {
     if (state !== 'shop') return;
@@ -2826,7 +3016,7 @@ window.FIREBASE_CONFIG = {
       if (p.item && !p.item.taken) {
         var bob = Math.round(Math.sin(anim * 0.1 + p.item.t) * 2);
         var big = Math.floor((anim + p.item.t * 20) / 18) % 2 === 0;
-        var ix = Math.round(p.x + p.item.ox), iy = sy - ITEM_Y + bob;
+        var ix = Math.round(p.x + p.item.ox + (p.item.dx || 0)), iy = sy - ITEM_Y + bob + Math.round(p.item.dy || 0);
         if (p.item.kind === 'rocket') {
           ctx.drawImage(rocketImg, ix - 4, iy - 5);
           ctx.fillRect(ix - 1, iy + 6, 3, big ? 3 : 2);   // flame
@@ -2834,6 +3024,8 @@ window.FIREBASE_CONFIG = {
           ctx.drawImage(wpnImg, ix - 3, iy - 5);
         } else if (p.item.kind === 'big') {
           ctx.drawImage(bombImg, ix - 5, iy - 6);
+        } else if (p.item.kind === 'heart') {
+          ctx.drawImage(heartImg, ix - 4, iy - 4);
         } else if (big) ctx.drawImage(starBig, ix - 4, iy - 4);
         else ctx.drawImage(starSmall, ix - 2, iy - 2);
       }
@@ -2891,12 +3083,14 @@ window.FIREBASE_CONFIG = {
     if (pauseShown !== (state === 'play' && !mp)) { pauseShown = state === 'play' && !mp; btnPause.hidden = !pauseShown; }
     var dt = Math.min(100, ts - last); last = ts;
     if (state !== 'paused') animT += dt / 16.667;
+    updWing();
+    if (apPending.length && !inRun()) { apQueue = apQueue.concat(apPending); apPending = []; apNext(); }   // run finished: show what was unlocked meanwhile
     anim = animT;
     if (paintPaused !== (state === 'paused')) { paintPaused = state === 'paused'; frameEl.classList.toggle('paused', paintPaused); }
     if (state === 'play' || state === 'dying' || state === 'countdown' || state === 'spectate' || state === 'clear') {
       acc += dt;
       while (acc >= 16.667) {
-        if (state === 'play') update();
+        if (state === 'play') { if (!(apOpen && !mp)) update(); }
         else if (state === 'dying') dyingStep();
         else if (state === 'countdown') cdStep();
         else if (state === 'spectate') spectateStep();
@@ -2945,15 +3139,20 @@ window.FIREBASE_CONFIG = {
   btnPause.addEventListener('click', pauseGame);
   $('btnResume').addEventListener('click', resumeGame);
   // top-left "home" button on every menu sub-screen: walks back to the title screen
-  var HOME_STATES = { shop: 1, mode: 1, adv: 1, lv: 1, dev: 1, ach: 1, nick: 1, menu: 1 };
+  var HOME_STATES = { help: 1, shop: 1, mode: 1, adv: 1, lv: 1, dev: 1, ach: 1, nick: 1, menu: 1 };
   $('btnTopHome').addEventListener('click', function () {
     for (var k = 0; k < 8 && state !== 'ready' && HOME_STATES[state]; k++) backKey();
   });
   setInterval(function () { $('btnTopHome').hidden = !HOME_STATES[state]; }, 100);
   $('btnStart').addEventListener('click', openMode);
   $('btnAch').addEventListener('click', openAch);
+  $('btnApOk').addEventListener('click', function () { $('scrAchPop').hidden = true; apOpen = false; jumpBuf = 0; apNext(); });
   $('btnShop').addEventListener('click', openShop);
   $('btnShopBack').addEventListener('click', closeShop);
+  $('tabSkin').addEventListener('click', function () { setCfgTab('skin'); });
+  $('tabEquip').addEventListener('click', function () { setCfgTab('equip'); });
+  $('btnHelp').addEventListener('click', openHelp);
+  $('btnHelpBack').addEventListener('click', closeHelp);
   $('btnAchBack').addEventListener('click', closeAch);
   refreshAchBtn();
   $('btnEndless').addEventListener('click', startEndless);
@@ -3011,7 +3210,7 @@ window.FIREBASE_CONFIG = {
   window.addEventListener('blur', function () { kb.left = kb.right = tc.left = tc.right = false; });
 
   (function () {   // white drifting-text backdrop behind the main, mode, skin and achievement screens
-    var bg = $('menuBg'), ids = ['scrStart', 'scrMode', 'scrShop', 'scrAch'];
+    var bg = $('menuBg'), ids = ['scrStart', 'scrMode', 'scrShop', 'scrAch', 'scrHelp'];
     function sync() { bg.hidden = !ids.some(function (id) { return !$(id).hidden; }); }
     var mo = new MutationObserver(sync);
     ids.forEach(function (id) { mo.observe($(id), { attributes: true, attributeFilter: ['hidden'] }); });
