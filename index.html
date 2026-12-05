@@ -292,7 +292,6 @@ window.FIREBASE_CONFIG = {
         <span id="hudAlive" hidden>存活 <i id="ha">1/1</i></span>
       </div>
       <div class="board" id="board" hidden></div>
-      <div class="wave" id="wave" hidden>屎潮來襲！</div>
       <div class="wave fly" id="fly" hidden>火箭飛行中，無敵！</div>
       <div class="wave" id="cheer" hidden>過關！</div>
       <div class="cd" id="cd" hidden></div>
@@ -343,18 +342,18 @@ window.FIREBASE_CONFIG = {
             <h4>道具</h4>
             <p>星星 +10 分。火箭帶你直線往上飛，飛行中完全無敵。魔王關會出現武器和炸彈，用來攻擊魔王。</p>
             <h4>無盡模式</h4>
-            <p>一路往上爬，分數看爬的高度加上吃到的星星，越高難度越高，還會有屎潮來襲。每 100 分可以換 1 個金幣，結算時發放。</p>
+            <p>一路往上爬，分數看爬的高度加上吃到的星星，越高難度越高。每 100 分可以換 1 個金幣，結算時發放。</p>
             <h4>冒險模式</h4>
-            <p>共三章，每章十關，第十關是魔王。碰到終點的旗子就過關，過關後解鎖下一關。第三章會有單跳上不去、必須二段跳的空隙。</p>
+            <p>共三章，每章十關，第十關是魔王；另有番外篇「怪奇島探險」，十個關卡每關只有同一種平台，後五關是高難度版。還有「番外篇·羊的十八層地獄」，十八關平台刁鑽，難度遠高於第三章。兩個番外篇一開始就能進，但裡面的關卡要過了上一關才會解鎖下一關。碰到終點的旗子就過關，過關後解鎖下一關。第三章會有單跳上不去、必須二段跳的空隙。</p>
             <p>每一關第一次過關獲得 50 金幣，魔王關第一次過關獲得 500 金幣，重複通關不再給。</p>
             <h4>每日挑戰</h4>
-            <p>每天固定五關，內容依日期產生，所有人同一天玩到的關卡都一樣，週日第五關是魔王。每天通關第五關可獲得 100 金幣（一天一次）。</p>
+            <p>在單人遊戲選單裡和無盡、冒險並列。每天固定五關，內容依日期產生，所有人同一天玩到的關卡都一樣，週日第五關是魔王。每天通關第五關可獲得 100 金幣（一天一次）。</p>
             <h4>多人連線</h4>
             <p>一個人建立房間後會得到房號，朋友輸入房號就能加入，大家同時在同一張地圖上往上爬。畫面上方顯示存活人數，掉下去的人會變成觀戰。多人連線不能使用裝備。</p>
             <h4>造型</h4>
             <p>在「更改配置」的「造型」分頁用金幣購買新造型，買了之後點選就能使用，造型只影響外觀。部分造型需要完成特定條件才會出現。</p>
             <h4>裝備</h4>
-            <p>在「更改配置」的「裝備」分頁選擇，一次只能裝備一件，也可以不裝備，只在單人遊戲有效。遊玩時左下角會顯示目前裝備。</p>
+            <p>在「更改配置」的「裝備」分頁用 450 金幣購買（每件買一次），一次只能裝備一件，也可以不裝備，只在單人遊戲有效。遊玩時左下角會顯示目前裝備。</p>
             <p>強力磁鐵：附近的道具自動靠近。彈簧蹄鐵：跳得更高。生命斗篷：初始生命 +1。火箭燃料：火箭飛得更久。賢者之石：武器對魔王傷害 1.5 倍。皮革長靴：踩冰面不打滑。風行羽翼：空中多跳一次，冷卻 5 秒。幸運四葉草：道具出現更頻繁。貪婪錢袋：無盡模式結算雙倍金幣。回復藥水：遊戲中會出現回血的愛心，冒險模式越後面的關卡越少見。</p>
             <h4>成就</h4>
             <p>達成條件就會解鎖，每個成就第一次解鎖獲得 100 金幣。遊玩中解鎖的成就會等到結算畫面才一起顯示。</p>
@@ -369,7 +368,9 @@ window.FIREBASE_CONFIG = {
           <button class="btn" id="btnEndless" type="button">無盡模式</button>
           <div class="detail">一路往上爬，挑戰最高分</div>
           <button class="btn" id="btnAdv" type="button">冒險模式</button>
-          <div class="detail">3 個章節，共 30 關</div>
+          <div class="detail">3 個章節共 30 關，另有番外篇怪奇島</div>
+          <button class="btn" id="btnDaily" type="button">每日挑戰</button>
+          <div class="detail">每天 5 關，所有人當天的關卡都一樣</div>
           <button class="btn ghost" id="btnModeBack" type="button">返回</button>
         </div>
       </div>
@@ -381,7 +382,9 @@ window.FIREBASE_CONFIG = {
             <button class="btn vbtn" type="button" data-c="0">第一章</button>
             <button class="btn vbtn" type="button" data-c="1">第二章</button>
             <button class="btn vbtn" type="button" data-c="2">第三章</button>
-            <button class="btn vbtn" type="button" data-c="3">每日挑戰</button>
+            <button class="btn vbtn" type="button" data-c="3" hidden>每日挑戰</button>
+            <button class="btn vbtn" type="button" data-c="4">番外篇·怪奇島探險</button>
+            <button class="btn vbtn" type="button" data-c="5">番外篇·羊的十八層地獄</button>
           </div>
           <button class="btn ghost" id="btnAdvBack" type="button">返回</button>
         </div>
@@ -544,7 +547,6 @@ window.FIREBASE_CONFIG = {
   var CRUMBLE = 24;                                // frames between stepping on a cracked platform and it breaking
   var ROCKET_FRAMES = 94, ROCKET_V = -6.5;         // rocket flight: about 12 platforms (~620 px) straight up, harmless the whole way
   var ROCKET_LAYER = 52, ROCKET_GAP = 12, ROCKET_P = 0.125; // a rocket needs 12 layers of climbing, then 1 in 8 platforms has one: about 20 layers on average
-  var WAVE_EVERY = 1200, WAVE_LEN = 300;           // frames: poop wave every 20 s, lasting 5 s
   var POOP_W = 15, POOP_H = 15;
   var MAXP = 8;                                    // players in one room
   var INK = '#111111', PAPER = '#ffffff';
@@ -560,7 +562,7 @@ window.FIREBASE_CONFIG = {
   ctx.imageSmoothingEnabled = false;
   var stage = $('stage'), frameEl = $('frame'), pad = $('pad');
   var hudScore = $('hudScore'), hs = $('hs'), hb = $('hb'), hudBest = $('hudBest'), hudAlive = $('hudAlive'), ha = $('ha');
-  var waveEl = $('wave'), flyEl = $('fly'), cdEl = $('cd'), boardEl = $('board'), toastEl = $('toast'), specEl = $('spec');
+  var flyEl = $('fly'), cdEl = $('cd'), boardEl = $('board'), toastEl = $('toast'), specEl = $('spec');
   var scrStart = $('scrStart'), scrMulti = $('scrMulti'), scrLobby = $('scrLobby'), scrMpOver = $('scrMpOver');
   var bossBar = $('bossBar'), bossFill = $('bossFill'), bossHp = $('bossHp');
   var scrClear = $('scrClear'), cheerEl = $('cheer'), hudLevel = $('hudLevel');
@@ -656,7 +658,13 @@ window.FIREBASE_CONFIG = {
     '...###...', '..#####..', '.#######.', '.##.#.##.', '.#..#..#.'
   ]);
   var wpnImg = bitmap(['...#...', '..###..', '..###..', '..###..', '..###..', '#######', '...#...', '...#...', '..###..']);
-  var heartImg = bitmap(['.###.###.', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....']);
+  var heartImg = (function () {   // the healing heart is pink so it stands out
+    var rows = ['.###.###.', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'], c = document.createElement('canvas'), q;
+    c.width = 9; c.height = 7; q = c.getContext('2d'); q.fillStyle = '#ff4f9a';
+    for (var y = 0; y < 7; y++) for (var x = 0; x < 9; x++) if (rows[y].charAt(x) === '#') q.fillRect(x, y, 1, 1);
+    q.fillStyle = '#ffd1e6'; q.fillRect(1, 1, 1, 1); q.fillRect(2, 0, 1, 1);
+    return c;
+  })();
   var EQ_ICON = {
     '': ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
     magnet: ['ooo.....ooo', 'o.o.....o.o', '###.....###', '###.....###', '###.....###', '####...####', '.#########.', '..#######..'],
@@ -1042,7 +1050,7 @@ window.FIREBASE_CONFIG = {
   var state = 'ready';
   var lastBig = false;
   var plats, topY, lastCx, cam, startY, g, started, score, meters, bonus, bestY;
-  var parts, floats, poops, chunks, poopT, jumpBuf, overAt, tick, gameT, platN, lastSpiked, lastBrk, rocketMinY, dieT, dieCause, waveOn, anim = 0;
+  var parts, floats, poops, chunks, poopT, jumpBuf, overAt, tick, gameT, platN, lastSpiked, lastBrk, rocketMinY, dieT, dieCause, anim = 0;
   var best = 0;
   try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) {}
   var kb = { left: false, right: false }, tc = { left: false, right: false };
@@ -1060,7 +1068,7 @@ window.FIREBASE_CONFIG = {
   (function () {
     var a = [];
     try { a = JSON.parse(localStorage.getItem(ADV_KEY) || '[]') || []; advAll = false; } catch (e) {}
-    for (var i = 0; i < 27; i++) advClr[i] = !!a[i];
+    for (var i = 0; i < 70; i++) advClr[i] = !!a[i];
     try { var bb = JSON.parse(localStorage.getItem(ADV_BOSS_KEY) || '[]') || []; for (i = 0; i < 3; i++) advBoss[i] = !!bb[i]; } catch (e) {}
   })();
   function saveAdv() {
@@ -1107,7 +1115,7 @@ window.FIREBASE_CONFIG = {
     p.daily = i;
     return p;
   }
-  function dailyTitle() { return '今日挑戰：' + daily.d + ''; }
+  function dailyTitle() { return '今日挑戰：' + daily.d + (daily.salt ? '（測試刷新 ×' + daily.salt + '）' : ''); }
 
   function mkPlat(x, y, w) {
     return { x: x, y: y, w: w || PW, mv: false, dx: 0, spikes: null, item: null, ice: false, spring: false, pulse: 0,
@@ -1121,6 +1129,8 @@ window.FIREBASE_CONFIG = {
   // adventure levels: difficulty D (0 easy .. 1 brutal) rises across the 9 levels of a chapter and across the 3 chapters
   function advParams(c, l) {
     var D = c === 2 ? 0.85 + (l - 1) / 8 * 0.3 : [0, 0.35][c] + (l - 1) / 8 * 0.25; // chapter 3 (levels 1-9) is the brutal one
+    if (c === 5) { var h = HELL[l - 1], o = h[2]; return { c: 5, l: l, hell: l, D: 1.15 + 0.045 * (l - 1), n: 40 + 3 * (l - 1), mix: h[1], big: o.big, zig: !!o.zig, bigChain: !!o.chain, spd: o.spd || 1.7, seed: (6 * 7919 + l * 104729) >>> 0 }; }   // hell: a hand-mixed set of platforms and tricky placement per level
+    if (c === 4) return { c: 4, l: l, x: l, D: [0.2, 0.35, 0.4, 0.4, 0.5, 1.25, 1.3, 1.3, 1.35, 1.4][l - 1], n: l > 5 ? 40 : 30, seed: (5 * 7919 + l * 104729) >>> 0 };   // extra chapter: every platform of a level is the same kind
     if (l >= 10) return { c: c, l: 10, boss: true, D: [0.3, 0.55, 0.85][c], n: Infinity, seed: ((c + 1) * 7919 + 10 * 104729) >>> 0 }; // boss: endless climb
     return { c: c, l: l, D: D, n: 22 + 3 * (l - 1) + 8 * c, seed: ((c + 1) * 7919 + l * 104729) >>> 0 };
   }
@@ -1139,15 +1149,20 @@ window.FIREBASE_CONFIG = {
     platN++;
     var d = adv ? adv.D : Math.min(1, (startY - topY) / 1200);
     // chapter 3, levels 1-9: some platforms sit 100-116 px higher, more than a single jump reaches (about 85), so a double jump is a must
-    var bigGap = !!(adv && !adv.boss && adv.c === 2 && platN > 5 && !lastBig && lvl() < 0.08 + 0.02 * (adv.l - 1));
+    var bigP = adv && !adv.boss ? (adv.big != null ? adv.big : adv.c === 2 ? 0.08 + 0.02 * (adv.l - 1) : adv.x > 5 ? 0.22 : 0) : 0;
+    var bigGap = bigP > 0 && platN > 5 && (!lastBig || adv.bigChain) && lvl() < bigP;
     lastBig = bigGap;
-    topY -= bigGap ? lrnd(100, 116) : lrnd(46, 54 + (adv ? 14 : 10) * d);
-    var m = lrnd(34, 62 + 30 * d), dir = lvl() < 0.5 ? -1 : 1;
+    var dyv = bigGap ? lrnd(100, 116) : lrnd(adv && adv.hell ? 64 : 46, 54 + (adv ? 14 : 10) * Math.min(d, 1.6));
+    topY -= dyv;
+    var m = lrnd(adv && adv.hell ? 50 : 34, 62 + 30 * Math.min(d, adv && adv.hell ? 1.4 : 1.2)), dir = lvl() < 0.5 ? -1 : 1;
     if (bigGap) m = Math.min(m, 70);
+    if (adv && adv.zig) { dir = lastCx > W / 2 ? -1 : 1; m = lrnd(adv.hell ? 72 : 64, adv.hell ? 98 : 92); if (bigGap) m = Math.min(m, 70); }   // hell: swing across the whole width every time
+    if (adv && adv.hell && dyv > 68) m = Math.min(m, 74);   // a high single jump leaves little reach sideways: keep it possible
     var lo = PW / 2 + 4, hi = W - PW / 2 - 4;
     var cx = lastCx + dir * m;
     if (cx < lo || cx > hi) { dir = -dir; cx = lastCx + dir * m; }
     cx = clamp(cx, lo, hi);
+    if ((adv && adv.x && (adv.x - 1) % 5 === 4) || (adv && adv.mix && adv.mix[0] >= 0.5)) cx = clamp(cx, lo + 16, hi - 16);   // always room for a platform to swing
     lastCx = cx;
     var p = mkPlat(Math.round(cx - PW / 2), Math.round(topY));
 
@@ -1169,20 +1184,22 @@ window.FIREBASE_CONFIG = {
       pm = platN > 3 ? k : 0; ps = (platN > 4 && !lastSpiked) ? k - 0.02 : 0; pi = platN > 2 ? k : 0;
       pj = platN > 2 ? 0.1 : 0; pb = (platN > 2 && !lastBrk) ? k : 0;
     }
+    if (adv && adv.mix) { var mx = adv.mix, sm = mx[0] + mx[1] + mx[2] + mx[3] + mx[4], sc = sm > 0.92 ? 0.92 / sm : 1; pm = platN > 2 ? mx[0] * sc : 0; ps = (platN > 3 && !lastSpiked) ? mx[1] * sc : 0; pi = platN > 2 ? mx[2] * sc : 0; pj = platN > 2 ? mx[3] * sc : 0; pb = (platN > 2 && !lastBrk) ? mx[4] * sc : 0; }
     if (bigGap) { pm = ps = pi = pj = pb = 0; } // the platform after a big gap is plain, so the jump is the only challenge
+    if (adv && adv.x) { var xt = (adv.x - 1) % 5 + 1; pm = ps = pi = pj = pb = 0; if (xt === 2) pi = 1; else if (xt === 3) pj = 1; else if (xt === 4) ps = 1; else if (xt === 5) pm = 1; }   // extra chapter: one kind only, even after a big gap
     if (adv && !adv.boss && adv.c === 2 && adv.l === 9) { // level 3-9: every platform after the start one is special
       var w = [1, lastSpiked ? 0 : 1, 1, 0.5, lastBrk ? 0 : 1], wt = w[0] + w[1] + w[2] + w[3] + w[4];
       pm = w[0] / wt; ps = w[1] / wt; pi = w[2] / wt; pj = w[3] / wt; pb = w[4] / wt;
       r *= 0.9999;
     }
     if (r < pm) {
-      var room = Math.min(cx - lo, hi - cx, 26);
+      var room = Math.min(cx - lo, hi - cx, adv && adv.hell ? 32 : 26);
       if (room >= 12) {
-        p.mv = true; p.bx = p.x; p.amp = room; p.ph = lrnd(0, 6.28); p.spd = lrnd(0.012, 0.022) * (adv ? 1 + 0.7 * d : 1);
+        p.mv = true; p.bx = p.x; p.amp = room; p.ph = lrnd(0, 6.28); p.spd = lrnd(0.012, 0.022) * (adv ? (adv.spd || 1 + 0.7 * d) : 1);
         p.x = p.bx + p.amp * Math.sin(p.ph + simClock() * p.spd);
       } else if (adv && !adv.boss && adv.c === 2 && adv.l === 9) p.ice = true; // no room to move: still special
     } else if (r < pm + ps) {
-      var sn = (adv && d > 0.65 && lvl() < 0.5) ? 3 : 2;
+      var sn = (adv && (adv.x > 5 || adv.hell || (d > 0.65 && lvl() < 0.5))) ? 3 : 2;
       p.spikes = { ox: Math.round(lrnd(4, PW - 4 - sn * SU)), n: sn };
     } else if (r < pm + ps + pi) {
       p.ice = true;
@@ -1233,12 +1250,6 @@ window.FIREBASE_CONFIG = {
     flyEl.hidden = !on;
   }
 
-  function setWave(on) {
-    if (on === waveOn) return;
-    waveOn = on;
-    waveEl.hidden = !on;
-  }
-
   function reset(seed) {
     lvl = mulberry32(seed != null ? (seed >>> 0) : adv ? adv.seed : ((Math.random() * 4294967296) >>> 0));
     startY = 0; topY = 0; cam = startY - (H - 52);
@@ -1252,7 +1263,6 @@ window.FIREBASE_CONFIG = {
           face: 1, t: 0, coy: 0, st: 0, vst: 0, ln: 0, vln: 0 };
     started = false; score = 0; meters = 0; bonus = 0; bestY = startY; runItems = 0; usedBomb = false; runHurt = 0; moveStarted = false; moveT = 0; achLastScore = 0;
     parts = []; floats = []; poops = []; chunks = []; poopT = 200; jumpBuf = 0;
-    waveOn = true; setWave(false);
     clearT = 0; finP = null; cheerEl.hidden = true;
     setFly(false);
     while (topY > cam - 60) addPlat();
@@ -1324,7 +1334,7 @@ window.FIREBASE_CONFIG = {
 
   function creep() {
     var base = 0.12 + Math.min(0.5, meters * 0.003);
-    return adv ? 0.10 + (base - 0.12) * (0.4 + 0.6 * adv.D) : base;
+    return adv ? 0.10 + (base - 0.12) * (0.4 + 0.6 * Math.min(adv.D, adv.hell ? 1.4 : 1.25)) : base;
   }
 
   // soft body: a spring for squash/stretch and a spring for the jelly lean
@@ -1452,7 +1462,7 @@ window.FIREBASE_CONFIG = {
     achWin((boss && boss.killT != null ? boss.killT : moveT) / 60);
     winCoins = payWin();
     if (adv.daily) { daily.clr[adv.daily - 1] = true; saveDaily(); }
-    else { if (adv.boss) advBoss[adv.c] = true; else advClr[adv.c * 9 + adv.l - 1] = true; saveAdv(); }
+    else { if (adv.boss) advBoss[adv.c] = true; else advClr[clrIdx(adv.c, adv.l)] = true; saveAdv(); }
     cheerEl.textContent = adv.boss ? '擊敗魔王！' : '過關！';
     var i;
     for (i = 0; i < 4; i++) confetti();
@@ -1464,7 +1474,7 @@ window.FIREBASE_CONFIG = {
     $('clTitle').textContent = adv.boss ? '擊敗魔王！' : '過關！';
     showCoinLine($('clCoin'), winCoins);
     $('btnNext').textContent = adv.boss ? '下一章' : '下一關';
-    $('btnNext').hidden = !!(adv.daily ? adv.daily >= 5 : adv.boss && adv.c >= 2);
+    $('btnNext').hidden = !!(adv.daily ? adv.daily >= 5 : adv.x ? adv.x >= 10 : adv.hell ? adv.hell >= 18 : adv.boss && adv.c >= 2);
     $('clLevel').textContent = adv.daily ? '每日挑戰 ' + dailyLabel(adv.daily) : lvName(adv.c, adv.l);
     $('clScore').textContent = (clearTime / 60).toFixed(1);
     scrClear.hidden = false;
@@ -1481,7 +1491,6 @@ window.FIREBASE_CONFIG = {
     state = 'dying'; dieT = 0; dieCause = cause;
     g.vx = 0; g.vy = 0; g.st = -0.3; g.ln = 0;
     poops.length = 0;
-    setWave(false);
     burst(g.x, g.y - 8, 16);
     sfx.die(); musicStop(); achDie();
     if (mp) markDead();
@@ -1682,16 +1691,15 @@ window.FIREBASE_CONFIG = {
     if (clearT) s = 100;
     if (s !== score) { score = s; updHud(); }
 
-    // poop falls from the sky: a warning mark first, then the drop. Every 20 s a 5 s poop wave.
-    var wave = false; // the poop wave is gone
-    if (started && !clearT && !(adv && adv.boss) && (meters >= 6 || wave)) {
+    // poop falls from the sky: a warning mark first, then the drop
+    if (started && !clearT && !(adv && adv.boss) && meters >= 6) {
       poopT--;
       if (poopT <= 0) {
         if (poops.length < 10) {
           var d2 = Math.min(1, meters / 150);
-          var tx = Math.random() < (wave ? 0.4 : 0.5) ? g.x + rnd(-45, 45) : rnd(12, W - 12);
-          poops.push({ x: clamp(tx, 10, W - 10), y: 0, vy: 1.6, warn: wave ? 34 : 48 });
-          poopT = wave ? rnd(26, 52) : adv ? rnd(1, 1.6) * (300 - 190 * adv.D) : rnd(170, 280) * (1 - 0.5 * d2);
+          var tx = Math.random() < 0.5 ? g.x + rnd(-45, 45) : rnd(12, W - 12);
+          poops.push({ x: clamp(tx, 10, W - 10), y: 0, vy: 1.6, warn: 48 });
+          poopT = adv ? rnd(1, 1.6) * (300 - 190 * Math.min(adv.D, adv.hell ? 1.4 : 1.25)) : rnd(170, 280) * (1 - 0.5 * d2);
         } else {
           poopT = 10;
         }
@@ -1742,7 +1750,7 @@ window.FIREBASE_CONFIG = {
     if (cause === 'fall') { sfx.die(); musicStop(); achDie(); }   // falling off the screen counts as dying too
     if (mp) { mpOut(); return; }
     state = 'over'; overAt = performance.now();
-    setWave(false); setFly(false);
+    setFly(false);
     showCoinLine($('oCoin'), adv ? 0 : payEndless(score));
     var isNew = !adv && score > best && score > 0;
     if (isNew) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
@@ -1773,7 +1781,7 @@ window.FIREBASE_CONFIG = {
       state = 'ready'; myCol = 0;
       scrOver.hidden = true; scrPause.hidden = true;
       kb.left = kb.right = tc.left = tc.right = false;
-      musicStop(); setWave(false); setFly(false);
+      musicStop(); setFly(false);
       reset();
       scrStart.hidden = false;
     });
@@ -1953,12 +1961,16 @@ window.FIREBASE_CONFIG = {
   var LV_NAMES = ['晨露草坡', '木柵欄迷蹤', '風車小徑', '乾草堆大躍進', '牧羊犬的午睡', '泥巴水窪滑行', '果園跳跳樂', '穀倉屋頂跑酷', '拖拉機狂想曲', '終·決戰呆頭鳥',
     '苔蘚古木道', '螢火蟲幽徑', '斷木獨木橋', '蘑菇彈簧陣', '大野狼的領地', '碎石斜坡', '激流跳石陣', '礦車驚魂記', '吊橋搖搖晃', '終·決戰大臉叔叔',
     '初雪小鎮', '冰晶溜滑梯', '暴風雪逆行', '雪球大滾動', '極光冰湖', '棉花糖雲海', '彩虹滑道', '星星踏腳石', '雲端羊王殿堂', '終·決戰邪惡勢力'];
-  function lvName(c, l) { return LV_NAMES[c * 10 + l - 1]; }
+  var EX_NAMES = ['怪奇島嶼·起源', '滑冰山洞', '彈簧樂園', '尖刺地獄', '扭曲高山', '難·怪奇島·起源', '難·滑冰山洞', '難·彈簧樂園', '難·尖刺地獄', '難·扭曲高山'], EX_TITLE = '番外篇·怪奇島探險';
+  var HELL_NAMES = ["已讀不回深淵", "無限加班地獄", "需求一改再改迷宮", "照妖鏡面試間", "三溫暖擠捷運", "夏日時尚無冷氣房", "樂高積木步道", "冷氣開太強辦公室", "月底吃土油鍋", "尖峰時刻車陣", "KPI 泰山壓頂", "瑣事無限循環", "紅字帳單血池", "週一症候群幻境", "連假塞車高速公路", "老闆發火火山口", "時間管理大石磨", "終極年終考核場"], HELL_TITLE = '番外篇·羊的十八層地獄', HELL = [[0.95, [0.35, 0.1, 0, 0, 0.1], {"big": 0.18}], [1.0, [0.25, 0.15, 0.15, 0.05, 0.15], {"big": 0.15}], [1.0, [0.5, 0.1, 0, 0, 0.1], {"big": 0.12, "zig": 1, "spd": 1.9}], [1.05, [0.2, 0.2, 0.1, 0.1, 0.1], {"big": 0.15, "zig": 1}], [1.05, [0.15, 0.4, 0.1, 0, 0.1], {"big": 0.1}], [1.1, [0.1, 0.1, 0, 0.05, 0.6], {"big": 0.15}], [1.1, [0.1, 0.5, 0, 0.1, 0], {"big": 0.1, "zig": 1}], [1.15, [0.1, 0.1, 0.6, 0, 0.1], {"big": 0.2}], [1.15, [0, 0.4, 0, 0, 0.5], {"big": 0.15, "zig": 1}], [1.2, [0.7, 0.1, 0, 0, 0.1], {"big": 0.1, "spd": 2.0}], [1.2, [0.1, 0.1, 0.1, 0.1, 0.1], {"big": 0.6, "chain": 1}], [1.25, [0.3, 0.15, 0.2, 0.1, 0.2], {"big": 0.2, "zig": 1}], [1.3, [0.35, 0.4, 0.1, 0, 0.1], {"big": 0.15, "zig": 1}], [1.3, [0.1, 0.1, 0.4, 0, 0.4], {"big": 0.25}], [1.35, [0.8, 0.1, 0, 0, 0.1], {"big": 0.1, "zig": 1, "spd": 2.0}], [1.4, [0.25, 0.3, 0.15, 0, 0.3], {"big": 0.25, "zig": 1, "spd": 1.9}], [1.45, [0.55, 0.1, 0.1, 0, 0.3], {"big": 0.2, "spd": 2.1}], [1.5, [0.3, 0.3, 0.2, 0.05, 0.3], {"big": 0.35, "zig": 1, "spd": 2.0}]];
+  function clrIdx(c, l) { return c === 5 ? 50 + l - 1 : c * 9 + l - 1; }   // the hell chapter keeps its clear flags at 50..67
+  function lvName(c, l) { return c === 5 ? HELL_NAMES[l - 1] : c === 4 ? EX_NAMES[l - 1] : LV_NAMES[c * 10 + l - 1]; }
   var NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   function setAdvHud(on, isBoss) { hudBest.hidden = on; hudLevel.hidden = !on; hudScore.hidden = !!(on && isBoss); $('hu').textContent = on ? ' %' : ' 分'; }
   function lvUnlocked(c, l) {
     if (c === 3) { dailyEnsure(); return l === 1 || !!daily.clr[l - 2]; }   // daily challenge: level 1 is always open
     if (advAll) return true;
+    if (c >= 4) return l === 1 || !!advClr[clrIdx(c, l - 1)];   // the extra chapters are open from the start, their levels one by one
     if (l === 1) return c === 0 || advBoss[c - 1];
     if (l === 10) return advClr[c * 9 + 8] || advBoss[c];
     return advClr[c * 9 + l - 2];
@@ -1967,16 +1979,19 @@ window.FIREBASE_CONFIG = {
     var chs = $('chList').children;
     for (var c = 0; c < chs.length; c++) {
       if (c === 3) { dailyEnsure(); chs[c].disabled = false; chs[c].textContent = '每日挑戰' + (daily.clr.every(function (v) { return v; }) ? ' ✓' : ''); continue; }
+      if (c === 4) { var okx = lvUnlocked(4, 1); chs[c].disabled = !okx; chs[c].textContent = EX_TITLE + (okx && advClr.slice(36, 46).every(function (v) { return v; }) ? ' ✓' : ''); continue; }
+      if (c === 5) { chs[c].disabled = false; chs[c].textContent = HELL_TITLE + (advClr.slice(50, 68).every(function (v) { return v; }) ? ' ✓' : ''); continue; }
       var ok = lvUnlocked(c, 1), all = advBoss[c];
       chs[c].disabled = !ok;
       chs[c].textContent = '第' + NUM[c] + '章' + (ok && all ? ' ✓' : '');
     }
   }
   function refreshLevels() {
-    var bs = $('lvList').children, isD = advCh === 3;
+    var bs = $('lvList').children, isD = advCh === 3, isX = advCh === 4;
+    $('btnLvBack').textContent = isD ? '返回' : '返回選章節';
     if (isD) { dailyEnsure(); $('lvTitle').textContent = dailyTitle(); }
     for (var n = 1; n <= bs.length; n++) {
-      bs[n - 1].hidden = isD && n > 5;
+      bs[n - 1].hidden = (isD && n > 5) || (advCh < 4 && n > 10) || (advCh === 4 && n > 10);
       if (isD) {
         var okd = lvUnlocked(3, n);
         bs[n - 1].disabled = !okd;
@@ -1985,7 +2000,7 @@ window.FIREBASE_CONFIG = {
       }
       var ok = lvUnlocked(advCh, n);
       bs[n - 1].disabled = !ok;
-      bs[n - 1].textContent = !ok ? '？？？' : lvName(advCh, n) + ((n < 10 ? advClr[advCh * 9 + n - 1] : advBoss[advCh]) ? ' ✓' : '');
+      bs[n - 1].textContent = !ok ? '？？？' : lvName(advCh, n) + ((n < 10 || advCh >= 4 ? advClr[clrIdx(advCh, n)] : advBoss[advCh]) ? ' ✓' : '');
     }
   }
   function openAdv() {
@@ -2000,12 +2015,18 @@ window.FIREBASE_CONFIG = {
     if (state !== 'adv' || !lvUnlocked(c, 1)) return;
     advCh = c; state = 'lv';
     scrAdv.hidden = true; scrLv.hidden = false;
-    $('lvTitle').textContent = c === 3 ? dailyTitle() : '第' + NUM[c] + '章';
+    $('lvTitle').textContent = c === 3 ? dailyTitle() : c === 4 ? EX_TITLE : c === 5 ? HELL_TITLE : '第' + NUM[c] + '章';
     refreshLevels();
     $('lvList').scrollTop = 0;
   }
+  function openDaily() {   // the daily challenge sits beside endless and adventure on the single-player screen
+    if (state !== 'mode') return;
+    advCh = 3; state = 'lv'; scrMode.hidden = true; scrLv.hidden = false;
+    $('lvTitle').textContent = dailyTitle(); refreshLevels(); $('lvList').scrollTop = 0;
+  }
   function closeLv() {
     if (state !== 'lv') return;
+    if (advCh === 3) { state = 'mode'; scrLv.hidden = true; scrMode.hidden = false; return; }
     state = 'adv'; scrLv.hidden = true; scrAdv.hidden = false; refreshChapters();
   }
   function showDev(c, n) {
@@ -2038,7 +2059,7 @@ window.FIREBASE_CONFIG = {
     go(function () {
       scrOver.hidden = true; scrPause.hidden = true; scrClear.hidden = true;
       kb.left = kb.right = tc.left = tc.right = false;
-      musicStop(); setWave(false); setFly(false);
+      musicStop(); setFly(false);
       adv = null; setAdvHud(false);
       $('btnHome').textContent = '返回主畫面'; $('btnHome2').textContent = '返回主畫面';
       reset();
@@ -2054,7 +2075,7 @@ window.FIREBASE_CONFIG = {
   }
   (function () {
     var list = $('lvList'), chs = $('chList').children;
-    for (var n = 1; n <= 10; n++) {
+    for (var n = 1; n <= 18; n++) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn vbtn'; b.textContent = '第' + NUM[n - 1] + '關';
       (function (n) { b.addEventListener('click', function () { pickLevel(n); }); })(n);
@@ -2232,7 +2253,7 @@ window.FIREBASE_CONFIG = {
   var SKIN_DEFS = [['sheep', '羊', 0], ['duck', '鴨', 100], ['chicken', '雞', 100], ['pig', '豬', 200], ['cow', '牛', 200], ['fish', '魚', 200], ['bear', '熊', 200],
     ['elephant', '大象', 500], ['horse', '馬', 500], ['hamster', '倉鼠', 500], ['panda', '熊貓', 500], ['frog', '青蛙', 1000], ['supersheep', '超級羊', 1200]];
   var SKIN_DATA = {"duck":{"rows":["...............k..............","..............wkkkk...........",".........kkkkkkkkkkkk.........",".......kkkkwwwwwwwwwkkk.......","......kkwwwwwwwwwwwwwwkkk.....",".....kkwwwwwwwwwwwwwwwwwkk....","....kwwwwwwwwwwwwwwwwwwwwkk...","...kkwwwwwwwwwwkwwwwwwwwwwk...","..kkwwkkkkkkwwwkwwkkwwwwwwkk..","..kwwkkbbkkkkwwwwwkwwwwwwwwk..",".kkwkkbbbbbbkkwwwwwwwwwwwwwk..",".kkwkbbbbbbbbkwwwwwwwwwwwwwkk.",".kwwkbbbbbbbbkwwwwwwwwwwwwwwk.",".kwwkkkkkkbbbkwwwwwwwwwwwwwwk.",".kkwwkkkkbbbkkwwwwwwwwwwwwwkk.",".kkwwkbbbbbbkkwwwwwwwwwwwwwkk.","..kwwkkkkkkkkwwwwwwwwwwwwwwk..","..kkwwwkkkkwwwwwwwwwwwwwwwkk..","...kwwwwwwwwwwwwwwwwwwwwwwk...","....kwwwwwwwwwwwwwwwwwwwwkk...",".....kkkwwwwwwwwwwwwwwwkkk....","......kkkkkwwwwwwwkkwwkkk.....",".......kkkkkkkkkkkkkkkkk......",".......kkk..........kk........"],"pal":{"a":"#b8b8b8","b":"#fee943","c":"#6f6f6f"}},"chicken":{"rows":["................kkk...........","...............kaakkkkk.......","..............kaaaakkaak......","..............kaaaakaaak......","...........kkkkkkkkkaaakk.....","........kkkbbbbbbbbkkkaaak....","......kkbbbbbbbbbbbbbkkaak....",".....kkbbbbbbbbbbbbbbbkkkk....","....kkbbbbbbbbbbbbbbbbbkk.....","....kbbbbbbbbbkkbbbbbbbbkk....","...kbbbbkkbbbbbbbkkbbbbbbk....","..kkbbbkkkkbbbbbbbbbbbbbbk....","..kbbbkkaakkbbbbbbbbbbbbbbk...","..kbbkkaaakkkbbbbbbbbbbbbbk...","..kbkkkkkkkkkbbbbbbbbbbbbbk...","..kbkkaaaakkbbbbbbbbbbbbbbk...","..kbbbkkakkbbbbbbbbbbbbbbkk...","...kbbbkkkbbbbbbbbbbbbbbbk....","...kbbbbbbbbbbbbbbbbbbbbbk....","....kbbbbbbbbbbbbbbbbbbbk.....",".....kkbbbbbbbbbbbbbbbbkk.....","......kkkbbbbbbbbbkbbkkk......",".......kkkkkkkkkkkkbbk........",".......kkk.........kk........."],"pal":{"a":"#fc2002","b":"#ffe943"}},"pig":{"rows":["..............................","..............................","...........kk.................","..........kbbk................",".........kkbkkkkk...kk........",".......kkkbbbbbbkkkkbbk.......","......kkbbbbbbbbbbbbbkk.......",".....kbbbbbbbbbbbbbbbkkk......","....kbbbbbbbbbbbbbbbbbbkk.....","...kkkbbbbbbbbkbkkbbbbbbk.....","..kkkkkbkkkkkbbbbbbbbbbbbk....",".kaaaaakkaaakkbbbbbbbbbbbk....","kkkkkkaaakkkakbbbbbbbbbbbbkkk.","kakkkkkakkkkakkbbbbbbbbbbbkkk.","kakkkkkakkkkkakbbbbbbbbbbbkk..","kakkkkkakkkkakkbbbbbbbbbbbk...","kkakkkakaaaaakbbbbbbbbbbbbk...",".kkaakkkkkkkkbbbbbbbbbbbbbk...","...kkkbbbbkbbbbbbbbbbbbbbbk...","...kbbbbbbbbbbbbbbbbbbbbbk....","....kbbbbbbbbbbbbbbbbbbbbk....","....kkbbbbbbbbbbkbbbbkbbk.....",".....kkkkkkkbkkkkkbkkkbbk.....","......kk..kkkk...kk...kk......"],"pal":{"a":"#fc9899","b":"#ffc1c2"}},"cow":{"rows":["..............................","......kkkkk......k............","k...kkwkkkkkk...kk............","kkkkwwwwkkkkkk.kkk............","kakkwwwwkkkkkkkaakkkkk........","kakwwwwwwkkkkkkkakwkkkkk......","kkkwwwwwwwwkkkkkakwkkkkkk.....",".kkwwwwwwwwwkkkkkkwkkkkkkk....","..kwwwkwwkwwwkkkkwwkkkkkkkk...","..kkkwwwwwwwwkkkkwwwkkkkkkkk..","..kkkwwwwwwwwwkkkwwwwwkkkkkk..","..kkkkkwwwwwwwwkkwwwwwwwkkkk..","..kkkkkkkkkkwwwkkkkwwwwwwkkkk.","..kcccccccckkwwkkkkkwwwwwkkkk.",".kcckkcckkkcckkkkkkkwwwwwwkkk.",".kcckkkckkkcckkkkkkkwwwwwwwkk.",".kcckkkckkkcckkkkkkkwwwwwwwwwk",".kcckkcckkkcckkkkkkwwkkkkkkwwk","..kkcccccccckkkkkwwwkkkkkkkkwk","...kkkkkkkkkkwwwwwwwkkkkkkkkkk","....kkkkkwwwwwwwwwwwkkkkkkkkwk","....kkkwkkkkkkkkkwwkkkkkkkkkwk",".....kkkkk....kkwwkk.....kkwwk",".....kkkk......kkkk.......kkk."],"pal":{"a":"#c4c4c4","b":"#b0aaaa","c":"#f2bbbc","d":"#706b6b"}},"fish":{"rows":["..............................","..............................","..............................","..............................","...............kkkk...........",".........kkkkkkkaaakk.........","......kkkkbbbbkkkkaak.........",".....kkbbbbbbbbbbkkkkk........","....kkbbbbbbbbbbbbbkk.........","...kkbbbbbbbbbbbbbbbkk........","...kbbbbbbbbbbbbbbbbbkk.......","..kkbbkkkbbbkkbkbbbbbbk.......","..kbbkkakkbbbbbbbbbbbbkk.kkkk.","..kbbkaaaakbbbbbbbbbbbbkkaaaak","..kbbkakaakkbbbbbbbbkkbbkkaaak","kkkbbkakaakkbbbbbbkkakkbbkkkk.","kkkbbkakkakkbbbbbbkaakkbbkaakk","kkkbbkaaaakkbbbbbbkaakkbbkakkk","kkkbbkkaakkbbbbbbbkkkkkbkkkkk.",".kkbbbkkkkbbbbbbbbbbkkbkkakak.","...kbbbbbbbbbbbbbbbbbkkkkkkkk.","...kkbbbbbbbbbbbbbbkkk........",".....kkkbbbbbbbkkkkk..........",".......kkkkkkkkk.............."],"pal":{"a":"#85c4e4","b":"#0274b0"}},"bear":{"rows":["...............kkkk...........","..............kkbbkk..........","............kkkkbbkk..kk......","..........kkbbbbbbkkkkkbk.....","........kkbbbbbbbbbbbkbbbk....",".......kbbbbbbbbbbbbbbbbbk....","......kkbbbbbbkbbbkbbbbbk.....","......kkkkkbbbbbbbbbbbbbk.....",".....kkkkkkkkkkbbbbbbbbbk.....","....kkakkkkaaakkbbbbbbbbbk....","....kaakkkaaaaaakbbbbbbbbk....","....kaaakaaaaaaakkbbbbbbbk....","....kaaakkaaaaaakbbbbbbbbk....","....kkaaakaaaaakkbbbbbbbbk....","....kbkkkkkkkkkbbbbbbbbbbbk...","....kbbbbbbbbbbbbbbbbkbbbbk...","...kkbbbbbbbbbbbbbbbbkbbbbk...","...kkbbbbbbbbbbbbbbbbkbbbbk...","...kkkbbbbbbbbbbbbbbbkkkkkk...","...kkkbbbbbbbbbbbbbbbkkkkk....",".....kbbbbbbbbbbbbbbbbbbk.....","......kbbbbbbbbbbbbbbbbbk.....","......kbkkkkkkkkkkkkkkbk......",".......kk.............kk......"],"pal":{"a":"#e7b693","b":"#bf723c"}},"elephant":{"rows":["..............................","..............................","..............................","..............................",".....kkk.kkkkkkkkkk...........","...kkkkkkaaaaaaaaakk..........","..kkkkaaaaaaaaaaaaaak.........","..kkkaaaaaaaaaaaaaaak.........","..kkaaaaaaaaaaaaaaaakk........","..kaaaaaakaakaaaaaaakkk.......","k.kaaaaaaaaaaaaaaaakkakk....kk","kkkaaaakkaaaaaaaaakkaaak....kk","kkkaaaakkkkaaaaaaaakaaak....kk","kkaakkakkwkkaaaaaaakkaaak...k.",".kaaaaakkkkaaaaaaaaakaaak..k..","..kakkakaaaaaaaaaaakkaaak.k...","..kaaaaakaaaaaaakkkkaaaakk....","..kaaaaakaaaaaaaakkaaaaak.....","..kaaaaakaaaaaaaaaaaaaaaak....","...kaaaakaaaaaaaaaaaaaaaak....","....kkakkaaaaaaaaaaaaaaaak....","....kkkaaaakaaaakkkkkkaak.....","....kaakkkkkkaaak....kkkk.....",".....kk......kkk.............."],"pal":{"a":"#c9c9c9"}},"horse":{"rows":[".......k....kkk...kkk.........",".....kkkkkkkkkkkkkkdkk........",".....kkddkkbbbbkkdddk.........","......kkkkkkbkbkdddkk.........","......kkddkkkkkkdddkkkk.......","....kkdddddddddddddkkbk.......","...kkdddddddddddddddkbk.......","...kddddddddkkkkddddkkkk......","..kkaaaaaaddddddddddkkbk......","..kaaaaaaaadddddddddkkbk......",".kkaaaakkaaaadddddddkkkk......",".kaaaaaaaaaaaadddddddkbk......",".kaaaaaaaaaaaaaddddddkbk......",".kaaaaaaaaaaaaadkddddkkk......",".kkaaaaaaaaaaaakkddddkk.......","..kaaaaaaaaaaaakddddddkk......","..kkaaaaaaaaakkkdddddddkkkk...","....kkkaaaaakkcdddddddddkkkk..",".....kkkkkkkkdddddddddddkkbk..",".....kdddddddddddddddddddkkk..",".....kddddddddddddddddddck....",".....kccccccccccccccccccck....",".....kkkkkkkkkkbkkkkkkkkkk....","......kk......kkk......kk....."],"pal":{"a":"#f2e5b4","b":"#804f2e","c":"#a16336","d":"#bd723c"}},"hamster":{"rows":["..............................","..............................","..............................",".........kkk.......kkk........","........kaaakkkkkkkaaak.......",".......kaaaaaaaaaaaaaaak......",".......kaaaaaaaaaaaaaaak......",".......kaaaaaaaaaaaaaaak......",".......kaakkaaaaaakkaaak......",".......kaaaaakkkkaaaaaak......","kkk..kkaaaabbkcckbbaaaaakk.kkk","....kaabbbbkkkkkkkkbbbbaaak...","kkkkabbbbbkbbkwwkbbkbbbbbaakkk","...kbbbbbbbbbkwwkbbbbbbbbbak..","...kbbbbbbbbbkkkkbbbbbbbbbak..","...kbbbbbbbbbbbbbbbbbbbbbbbk..","...kbbbbbbbbbbbbbbbbbbbbbbak..","...kkbbbbbbbbbbbbbbbbbbkkkkk..","....kkkkbbbbbbbbbbbbbakkkakk..","....kkkkaaaaaaaaaaaaaaaaaaak..","....kkaaaaaaaaaaaaaaaaaaaaak..",".....kaaaaaaaaaaaaaaaaakkakk..",".....kkkkkkkkkkkkkkkkkkkkkk...","......kk..........kk.....k...."],"pal":{"a":"#be723d","b":"#fed9a5","c":"#fbbcfb"}},"panda":{"rows":["......kk.............kk.......",".....kkkkk.........kkkkk......","....kkkkkk.kkkkkkk.kkkkkk.....","....kkkkkkkwwwkwwwkkkkkkk.....","....kkkkkwwwwwwwwwwwkkkkk.....",".....kkwwwwwwwwwwwwwwwkk......",".....kwwkkkwwwwwwwkkkwwk......","....kwwkkkkwkkkkkwkkkkwwk.....","....kwkkkkkwkkkkkwkkkkkwk.....","...kwwkkkkwwwkkkwwwkkkkwwk....","...kwwwkkwwwwwkwwwwwkkwwwk....","...kwwwwwwwwwwkwwwwwwwwwwk....","...kwwwwwwwwwkwkwwwwwwwwwk....","...kwwwwwwwwkwwwkwwwwwwwwk....","...kkwwwwwwwwwwwwwwwwwwwkk....","...kkwwwwwwwwwwwwwwwwwwwkk....","...kkkkwwwwwwwwwwwwwwwkkkk....","..kkkkkkkkkkkwwwkkkkkkkkkkk...","..kkkkkkkkkkkkkkkkkkkkkkkkk...","...kkkwwwwwkkkkkkkwwwwwkkk....","...kkkwwwwwwwwwwwwwwwwwkkk....","...kkkkwwwwwwwwwwwwwwwkkkk....","...kkkkkwwwwwwwwwwwwwkkkkk....","....kkk.kkkkkkkkkkkkk.kkk....."],"pal":{"a":"#616161","b":"#cacaca","c":"#ababab","d":"#878787"}},"frog":{"rows":["..............................","..............................","......kkkkk........kkkkk......","....kkaaaaakk....kkaaaaakk....","....kakkkkkak....kakkkkkak....","...kaakkkwkaak..kaakkkwkaak...","...kakwkkwkkak..kakwkkwkkak...","...kakkkkwkkaakkaakkkkwkkak...","...kaakkkkkaaaaaaaakkkkkaak...","....kakkkkkaaaaaaaakkkkkak....","....kaaaaaaaakaakaaaaaaaak....","....kaaaaaaaaaaaaaaaaaaaak....","....cckkaaaaaaaaaaaaaakkcc....","...kcccakkaaaaaaaaaakkaccck...","...kaaaaaakkkkkkkkkkaaaaaak...","....kkddddddkkkkdddddddkkk....","....kkkkddddddddddddkkkkddk...","....kddkkkkkkkkkkkkkkdddddk...","....kddddddddddddddddddkddk...","....kkdkdddddbbbbbdddddkkk....",".....kkkddddbbbbbbbdddddkk....","......kdddkkkkkkkkkkkdddk.....","......kkdddkkkk.kkkdddkkk.....",".......kkkkkk....kkkkkk......."],"pal":{"a":"#bbf644","b":"#d6c37a","c":"#f0a8ee","d":"#8cb833"}}};
-  var shop = { coins: 0, owned: ['sheep'], cur: 'sheep', advPaid: {}, achPaid: {}, dailyPaid: '' };
+  var shop = { coins: 0, owned: ['sheep'], cur: 'sheep', advPaid: {}, achPaid: {}, dailyPaid: '', eqOwned: [] }, EQUIP_PRICE = 450;
   try {
     var shopSaved = JSON.parse(localStorage.getItem(SHOP_KEY) || 'null');
     if (shopSaved) {
@@ -2241,6 +2262,7 @@ window.FIREBASE_CONFIG = {
       if (shop.owned.indexOf('sheep') < 0) shop.owned.unshift('sheep');
       shop.cur = shop.owned.indexOf(shopSaved.cur) >= 0 ? shopSaved.cur : 'sheep';
       shop.advPaid = shopSaved.advPaid || {}; shop.achPaid = shopSaved.achPaid || {}; shop.dailyPaid = shopSaved.dailyPaid || '';
+      shop.eqOwned = Array.isArray(shopSaved.eqOwned) ? shopSaved.eqOwned : [];
     }
   } catch (e) {}
   shop.owned = shop.owned.filter(function (id) { return SKIN_DEFS.some(function (d) { return d[0] === id; }); });
@@ -2304,7 +2326,7 @@ window.FIREBASE_CONFIG = {
   /* ---------- equipment: one passive item at a time (single player only) ---------- */
   var EQUIPS = [["magnet", "強力磁鐵", "附近的道具會自動向角色靠近"], ["spring", "彈簧蹄鐵", "增加起跳高度"], ["cape", "生命斗篷", "增加一條初始生命值"], ["rocket", "火箭燃料", "延長火箭道具的飛行時間"], ["stone", "賢者之石", "武器對魔王造成 1.5 倍傷害"], ["boots", "皮革長靴", "踩在冰地形時完全不會打滑"], ["wings", "風行羽翼", "空中可多跳一次，冷卻 5 秒"], ["clover", "幸運四葉草", "提升道具的出現頻率"], ["purse", "貪婪錢袋", "無盡模式結算時獲得雙倍金幣"], ["potion", "回復藥水", "遊戲中會出現回血的愛心（冒險模式越後面的關卡越少見）"]];
   var EQUIP_KEY = 'fat-goat-equip-v1', equip = '', wingCd = 0;
-  try { var eqSaved = localStorage.getItem(EQUIP_KEY) || ''; if (EQUIPS.some(function (e) { return e[0] === eqSaved; })) equip = eqSaved; } catch (e) {}
+  try { var eqSaved = localStorage.getItem(EQUIP_KEY) || ''; if (EQUIPS.some(function (e) { return e[0] === eqSaved; }) && shop.eqOwned.indexOf(eqSaved) >= 0) equip = eqSaved; } catch (e) {}
   function eq(id) { return !mp && equip === id; }
   function applyEquip() {   // starting values that depend on the equipment (called from reset and when the choice changes)
     if (!g) return;
@@ -2333,27 +2355,34 @@ window.FIREBASE_CONFIG = {
     }
   }
   function renderEquip() {
-    var box = $('equipList'); box.textContent = '';
+    var box = $('equipList'), keepE = box.scrollTop; box.textContent = '';
+    setRich($('shopCoins'), '¢ ' + shop.coins);
     [['', '無裝備', '不使用任何裝備']].concat(EQUIPS).forEach(function (e) {
+      var ownE = e[0] === '' || shop.eqOwned.indexOf(e[0]) >= 0;
       var row = document.createElement('div'), nm = document.createElement('div'), st = document.createElement('div'), ic = document.createElement('canvas');
-      row.className = 'srow eqrow' + (equip === e[0] ? ' cur' : '');
+      row.className = 'srow eqrow' + (equip === e[0] ? ' cur' : '') + (!ownE && shop.coins < EQUIP_PRICE ? ' poor' : '');
       ic.className = 'eqi'; ic.width = 12; ic.height = 12; paintIcon(ic, EQ_ICON[e[0]], e[0]);
       nm.className = 'sn'; var b = document.createElement('b'); b.textContent = e[1]; var sm = document.createElement('small'); sm.textContent = e[2];
       nm.appendChild(b); nm.appendChild(sm);
-      st.className = 'ss'; st.textContent = equip === e[0] ? '裝備中' : '裝備';
+      st.className = 'ss'; setRich(st, equip === e[0] ? '裝備中' : ownE ? '裝備' : '¢ ' + EQUIP_PRICE);
       row.appendChild(ic); row.appendChild(nm); row.appendChild(st);
       row.addEventListener('click', function () {
+        if (!ownE) {   // every piece of equipment costs 450 coins, once
+          if (shop.coins < EQUIP_PRICE) { notify('¢ 不足'); return; }
+          shop.coins -= EQUIP_PRICE; shop.eqOwned.push(e[0]); saveShop(); notify('已購買：' + e[1]); renderEquip(); return;
+        }
         equip = e[0]; try { localStorage.setItem(EQUIP_KEY, equip); } catch (x) {}
         applyEquip(); renderEquip();
       });
       box.appendChild(row);
     });
+    box.scrollTop = keepE;
   }
   var cfgTab = 'skin';
   function setCfgTab(t) {   // the config screen: skins and equipment share one screen, the tabs sit at the top
     cfgTab = t;
     var sk = t === 'skin';
-    $('shopList').hidden = !sk; $('shopCoins').hidden = !sk; $('equipList').hidden = sk; $('equipNote').hidden = sk;
+    $('shopList').hidden = !sk; $('shopCoins').hidden = false; $('equipList').hidden = sk; $('equipNote').hidden = sk;
     $('tabSkin').classList.toggle('on', sk); $('tabEquip').classList.toggle('on', !sk);
     if (sk) renderShop(); else renderEquip();
   }
@@ -2594,7 +2623,7 @@ window.FIREBASE_CONFIG = {
   function mpOut() {
     markDead();
     mpDead = true; state = 'spectate';
-    setWave(false); setFly(false);
+    setFly(false);
     updHud(); renderBoard();
     specEl.hidden = false;
     checkMpEnd();
@@ -2675,7 +2704,7 @@ window.FIREBASE_CONFIG = {
   function finishMp() {
     if (state === 'over') return;
     state = 'over'; mp = false;
-    musicStop(); setWave(false); setFly(false);
+    musicStop(); setFly(false);
     specEl.hidden = true; boardEl.hidden = true; cdEl.hidden = true; setMpHud(false); clearTags();
     var rows = [{ slot: mpSlot, c: score, me: true, nm: myName }], lab;
     for (lab in rem) rows.push({ slot: rem[lab].slot, c: rem[lab].c, me: false, nm: nameOf(rem[lab].slot, rem[lab].nn) });
@@ -2714,7 +2743,7 @@ window.FIREBASE_CONFIG = {
     mp = false; mpDead = false; mpMarked = false; rem = {};
     scrLobby.hidden = true; scrMpOver.hidden = true; scrMulti.hidden = true;
     boardEl.hidden = true; specEl.hidden = true; cdEl.hidden = true; setMpHud(false); clearTags();
-    musicStop(); setWave(false); setFly(false);
+    musicStop(); setFly(false);
   }
 
   function leaveRoom(msg) {
@@ -3157,6 +3186,7 @@ window.FIREBASE_CONFIG = {
   refreshAchBtn();
   $('btnEndless').addEventListener('click', startEndless);
   $('btnAdv').addEventListener('click', openAdv);
+  $('btnDaily').addEventListener('click', openDaily);
   $('btnModeBack').addEventListener('click', closeMode);
   $('btnAdvBack').addEventListener('click', closeAdv);
   $('btnDevBack').addEventListener('click', closeDev);
