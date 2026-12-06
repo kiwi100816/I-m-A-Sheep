@@ -1471,7 +1471,7 @@ window.FIREBASE_CONFIG = {
     achWin((boss && boss.killT != null ? boss.killT : moveT) / 60);
     winCoins = payWin();
     if (adv.daily) { daily.clr[adv.daily - 1] = true; saveDaily(); }
-    else { if (adv.boss && adv.c <= 2) advBoss[adv.c] = true; else advClr[clrIdx(adv.c, adv.l)] = true; saveAdv(); }
+    else { if (adv.boss && adv.c <= 2) advBoss[adv.c] = true; else advClr[clrIdx(adv.c, adv.l)] = true; saveAdv(); achRetro(); }
     cheerEl.textContent = adv.boss ? '擊敗魔王！' : '過關！';
     var i;
     for (i = 0; i < 4; i++) confetti();
@@ -2242,6 +2242,15 @@ window.FIREBASE_CONFIG = {
       ok = true; for (i = 0; i < 30; i++) if (!ach.superClr[i]) ok = false;
       if (ok) unlockAch('second');
     }
+  }
+  function achRetro() {   // level achievements follow what is already cleared, so players who finished levels before an achievement existed still get it
+    var i, e = true, h = true;
+    if (advClr[0]) unlockAch('clear11');
+    ['clear110', 'clear210', 'clear310'].forEach(function (id, c) { if (advBoss[c]) unlockAch(id); });
+    for (i = 36; i < 46; i++) if (!advClr[i]) e = false;
+    for (i = 50; i < 68; i++) if (!advClr[i]) h = false;
+    if (e) unlockAch('explorer');
+    if (h) unlockAch('hellrep');
   }
   function achMpEnd(rows) {
     ach.mpPlays++;
@@ -3222,6 +3231,7 @@ window.FIREBASE_CONFIG = {
   $('btnHelpBack').addEventListener('click', closeHelp);
   $('btnAchBack').addEventListener('click', closeAch);
   refreshAchBtn();
+  setTimeout(function () { try { achRetro(); } catch (e) {} }, 400);
   $('btnEndless').addEventListener('click', startEndless);
   $('btnAdv').addEventListener('click', openAdv);
   $('btnDaily').addEventListener('click', openDaily);
