@@ -378,7 +378,7 @@ window.FIREBASE_CONFIG = {
             <p>在「更改配置」的「造型」分頁用金幣購買新造型，買了之後點選就能使用，造型只影響外觀。隱藏造型在通過特定關卡後開放購買。</p>
             <h4>裝備</h4>
             <p>在「更改配置」的「裝備」分頁用 450 金幣購買（每件買一次），一次只能裝備一件，也可以不裝備，只在單人遊戲有效。遊玩時左下角會顯示目前裝備。</p>
-            <p>強力磁鐵：附近的道具自動靠近。彈簧蹄鐵：跳得更高。生命斗篷：初始生命 +1。火箭燃料：火箭飛得更久。賢者之石：武器對魔王傷害 1.5 倍。皮革長靴：踩冰面不打滑。風行羽翼：空中多跳一次，冷卻 5 秒。幸運四葉草：道具出現更頻繁。貪婪錢袋：無盡模式結算雙倍金幣。回復藥水：遊戲中會出現回血的愛心，冒險模式越後面的關卡越少見。</p>
+            <p>強力磁鐵：附近的道具自動靠近。彈簧蹄鐵：跳得更高。生命斗篷：初始生命 +1。火箭燃料：火箭飛行時間變為 2 倍。賢者之石：武器對魔王傷害 1.5 倍。皮革長靴：踩冰面不打滑。風行羽翼：空中多跳一次，冷卻 5 秒。輕飄飄氣球：在空中長按跳躍鍵可以緩慢下落。貪婪錢袋：無盡模式結算雙倍金幣。回復藥水：遊戲中會出現回血的愛心，冒險模式越後面的關卡越少見。</p>
             <h4>成就</h4>
             <p>達成條件就會解鎖，每個成就第一次解鎖獲得 100 金幣。遊玩中解鎖的成就會等到結算畫面才一起顯示。</p>
           </div>
@@ -698,11 +698,11 @@ window.FIREBASE_CONFIG = {
     stone: ['..#####..', '.#.#.#.#.', '#########', '.#.#.#.#.', '..#.#.#..', '...###...', '....#....'],
     boots: ['..####.....', '..####.....', '..####.....', '..####.....', '..#######..', '..#########', '###########', '###########'],
     wings: ['..#.....#..', '.##.....##.', '###.....###', '####...####', '.###.#.###.', '..##...##..', '...#...#...'],
-    clover: ['.##...##.', '####.####', '.###.###.', '...###...', '.###.###.', '####.####', '.##...##.', '.....#...', '....#....'],
+    balloon: ['..#####..', '.#######.', '####o####', '###o#####', '#########', '.#######.', '..#####..', '...###...', '....#....', '....o....', '...o.....'],
     purse: ['..#.#.#..', '...###...', '..#####..', '.#######.', '####.####', '###...###', '####.####', '.#######.'],
     potion: ['...###...', '...#.#...', '..#####..', '.#.....#.', '.#######.', '.#######.', '.#######.', '..#####..']
   };
-  var EQ_COL = {"": "#8a8a8a", "magnet": "#e53935", "spring": "#78909c", "cape": "#d81b1b", "rocket": "#fb8c00", "stone": "#00bcd4", "boots": "#8d5524", "wings": "#7e57c2", "clover": "#2e9d3f", "purse": "#f2a900", "potion": "#ec407a"}, EQ_COL2 = { magnet: '#9e9e9e' };
+  var EQ_COL = {"": "#8a8a8a", "magnet": "#e53935", "spring": "#78909c", "cape": "#d81b1b", "rocket": "#fb8c00", "stone": "#00bcd4", "boots": "#8d5524", "wings": "#7e57c2", "balloon": "#e53935", "purse": "#f2a900", "potion": "#ec407a"}, EQ_COL2 = { magnet: '#9e9e9e', balloon: '#ffcdd2' };
   function paintIcon(cv, rows, id) {   // centred on a 12x12 canvas
     var q = cv.getContext('2d'), ox = Math.floor((12 - rows[0].length) / 2), oy = Math.floor((12 - rows.length) / 2);
     q.clearRect(0, 0, 12, 12);
@@ -1236,7 +1236,7 @@ window.FIREBASE_CONFIG = {
     lastSpiked = !!p.spikes;
     lastBrk = p.brk;
 
-    var cl = eq('clover') ? 1.4 : 1, ir = lvl() / cl;
+    var ir = lvl();
     if (adv && adv.boss) {
       // boss levels: attack pickups instead of stars (damage depends on the chapter, see BOSS_DMG)
       if (!p.spikes) {
@@ -1245,7 +1245,7 @@ window.FIREBASE_CONFIG = {
       }
     } else if (adv) { /* the adventure has no stars or rockets */ } else if (p.spikes) {
       if (ir < 0.8) p.item = { kind: 'star', ox: p.spikes.ox + p.spikes.n * SU / 2, t: lrnd(0, 6), taken: false };
-    } else if (p.y <= rocketMinY && lvl() < ROCKET_P * cl) {
+    } else if (p.y <= rocketMinY && lvl() < ROCKET_P) {
       p.item = { kind: 'rocket', ox: PW / 2, t: lrnd(0, 6), taken: false };   // rare
       rocketMinY = p.y - ROCKET_GAP * ROCKET_LAYER;
     } else if (ir < 0.4) {
@@ -1375,7 +1375,7 @@ window.FIREBASE_CONFIG = {
   }
 
   function startRocket() {
-    g.rocket = Math.round(ROCKET_FRAMES * (eq('rocket') ? 1.5 : 1)); g.ghost = true; g.grounded = false; g.on = null; g.air = 1; g.coy = 0;
+    g.rocket = Math.round(ROCKET_FRAMES * (eq('rocket') ? 2 : 1)); g.ghost = true; g.grounded = false; g.on = null; g.air = 1; g.coy = 0;
     g.vst += 0.25; started = true;
     if (!mp) rocketMinY = -1e9; // no new rocket while this one is burning (alone; in a room the level is shared)
     setFly(true);
@@ -1603,6 +1603,7 @@ window.FIREBASE_CONFIG = {
       setFly(g.rocket > 0);
     } else {
       g.vy = Math.min(11.5, g.vy + GRAV);
+      if (eq('balloon') && jumpHeld() && g.vy > BALLOON_V) g.vy = BALLOON_V;   // balloon: hold jump to float down slowly
     }
     var landV = g.vy, prev = g.y;
     g.y += g.vy;
@@ -2316,7 +2317,7 @@ window.FIREBASE_CONFIG = {
       if (shop.owned.indexOf('sheep') < 0) shop.owned.unshift('sheep');
       shop.cur = shop.owned.indexOf(shopSaved.cur) >= 0 ? shopSaved.cur : 'sheep';
       shop.advPaid = shopSaved.advPaid || {}; shop.achPaid = shopSaved.achPaid || {}; shop.dailyPaid = shopSaved.dailyPaid || '';
-      shop.eqOwned = Array.isArray(shopSaved.eqOwned) ? shopSaved.eqOwned : [];
+      shop.eqOwned = Array.isArray(shopSaved.eqOwned) ? shopSaved.eqOwned.map(function (x) { return x === 'clover' ? 'balloon' : x; }) : [];
     }
   } catch (e) {}
   shop.owned = shop.owned.filter(function (id) { return SKIN_DEFS.some(function (d) { return d[0] === id; }); });
@@ -2385,9 +2386,9 @@ window.FIREBASE_CONFIG = {
     lg.drawImage(skinSpr[shop.cur].L, 0, 0);
   }
   /* ---------- equipment: one passive item at a time (single player only) ---------- */
-  var EQUIPS = [["magnet", "強力磁鐵", "附近的道具會自動向角色靠近"], ["spring", "彈簧蹄鐵", "增加起跳高度"], ["cape", "生命斗篷", "增加一條初始生命值"], ["rocket", "火箭燃料", "延長火箭道具的飛行時間"], ["stone", "賢者之石", "武器對魔王造成 1.5 倍傷害"], ["boots", "皮革長靴", "踩在冰地形時完全不會打滑"], ["wings", "風行羽翼", "空中可多跳一次，冷卻 5 秒"], ["clover", "幸運四葉草", "提升道具的出現頻率"], ["purse", "貪婪錢袋", "無盡模式結算時獲得雙倍金幣"], ["potion", "回復藥水", "遊戲中會出現回血的愛心（冒險模式越後面的關卡越少見）"]];
+  var EQUIPS = [["magnet", "強力磁鐵", "附近的道具會自動向角色靠近"], ["spring", "彈簧蹄鐵", "增加起跳高度"], ["cape", "生命斗篷", "增加一條初始生命值"], ["rocket", "火箭燃料", "火箭道具的飛行時間變為 2 倍"], ["stone", "賢者之石", "武器對魔王造成 1.5 倍傷害"], ["boots", "皮革長靴", "踩在冰地形時完全不會打滑"], ["wings", "風行羽翼", "空中可多跳一次，冷卻 5 秒"], ["balloon", "輕飄飄氣球", "在空中長按跳躍鍵可以緩慢下落"], ["purse", "貪婪錢袋", "無盡模式結算時獲得雙倍金幣"], ["potion", "回復藥水", "遊戲中會出現回血的愛心（冒險模式越後面的關卡越少見）"]];
   var EQUIP_KEY = 'fat-goat-equip-v1', equip = '', wingCd = 0;
-  try { var eqSaved = localStorage.getItem(EQUIP_KEY) || ''; if (EQUIPS.some(function (e) { return e[0] === eqSaved; }) && shop.eqOwned.indexOf(eqSaved) >= 0) equip = eqSaved; } catch (e) {}
+  try { var eqSaved = localStorage.getItem(EQUIP_KEY) || ''; if (eqSaved === 'clover') eqSaved = 'balloon'; if (EQUIPS.some(function (e) { return e[0] === eqSaved; }) && shop.eqOwned.indexOf(eqSaved) >= 0) equip = eqSaved; } catch (e) {}
   function eq(id) { return !mp && equip === id; }
   function applyEquip() {   // starting values that depend on the equipment (called from reset and when the choice changes)
     if (!g) return;
@@ -3205,6 +3206,10 @@ window.FIREBASE_CONFIG = {
   }
 
   /* ---------- input ---------- */
+  var BALLOON_V = 1.1, heldPtr = {}, heldKey = false;
+  function jumpHeld() { return heldKey || Object.keys(heldPtr).length > 0; }
+  window.addEventListener('pointerup', function (e) { delete heldPtr[e.pointerId]; });
+  window.addEventListener('pointercancel', function (e) { delete heldPtr[e.pointerId]; });
   function pressJump() { if (state === 'play') jumpBuf = 8; }
 
   function bindKey(id, on, off) {
@@ -3225,11 +3230,13 @@ window.FIREBASE_CONFIG = {
   }
   bindKey('kL', function () { tc.left = true; }, function () { tc.left = false; });
   bindKey('kR', function () { tc.right = true; }, function () { tc.right = false; });
+  $('kJ').addEventListener('pointerdown', function (e) { heldPtr[e.pointerId] = 1; });
   bindKey('kJ', pressJump, function () {});
 
   frameEl.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('.screen, .ibtn, .spec')) return;
     audioInit();
+    heldPtr[e.pointerId] = 1;
     pressJump();
   });
 
@@ -3293,6 +3300,7 @@ window.FIREBASE_CONFIG = {
     }
     else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
       e.preventDefault();
+      heldKey = true;
       if (e.repeat) return;
       if (state === 'play') pressJump();
       else if (state === 'ready') openMode();
@@ -3306,8 +3314,9 @@ window.FIREBASE_CONFIG = {
     var k = e.key;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') kb.left = false;
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') kb.right = false;
+    else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') heldKey = false;
   });
-  window.addEventListener('blur', function () { kb.left = kb.right = tc.left = tc.right = false; });
+  window.addEventListener('blur', function () { kb.left = kb.right = tc.left = tc.right = false; heldKey = false; heldPtr = {}; });
 
   (function () {   // white drifting-text backdrop behind the main, mode, skin and achievement screens
     var bg = $('menuBg'), ids = ['scrStart', 'scrMode', 'scrShop', 'scrAch', 'scrHelp'];
